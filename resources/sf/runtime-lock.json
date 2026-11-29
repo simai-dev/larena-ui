@@ -2,20 +2,20 @@
   "schema": "larena.ui.frontend_runtime_lock",
   "schema_version": 6,
   "runtime": "simai-framework",
-  "pair_id": "ui-4f5678e8c0ed-pro-cfaab360bb39-chart-58ba480db497-admin-25245d70cde8-editor-52109ce5017f",
-  "bundle_id": "ui-4f5678e8c0ed-pro-cfaab360bb39-chart-58ba480db497-admin-25245d70cde8-editor-52109ce5017f-registry-a1b46744-exact-git-tree-v2",
+  "pair_id": "ui-23a7f858ed53-pro-cfaab360bb39-chart-105ea59b8819-admin-25245d70cde8-editor-bf638d73f3ea",
+  "bundle_id": "ui-23a7f858ed53-pro-cfaab360bb39-chart-105ea59b8819-admin-25245d70cde8-editor-bf638d73f3ea-registry-389757e7-exact-git-tree-v2",
   "publication_profile": "exact-git-tree-v2",
   "tag": null,
   "ui": {
-    "release": "ui-4f5678e8c0ed",
+    "release": "ui-23a7f858ed53",
     "repository": "simai/ui",
     "tag": null,
-    "commit": "4f5678e8c0ed77938a4bb880d44086e786ee36ac",
+    "commit": "23a7f858ed53bfdbf42a7a187dc97ccd15d61de0",
     "tree": "distr",
     "mount": "ui",
-    "sha256": "4204f60459d927cb851c730082cd1393c7504765244efb5957ca06fa6c1bd2da",
-    "files": 18342,
-    "source_revision": "1b1b9ea7561030d59727d588da0990e5f5fb51e3"
+    "sha256": "eb118f019bef3350a63c7c5b186fae2a8db8979fbe0ac9448ca9f7ef3859da3c",
+    "files": 18455,
+    "source_revision": "397ac67a77a76cb9da97fbc444803bfc740e0599"
   },
   "packages": {
     "pro": {
@@ -46,42 +46,42 @@
       },
       "pair_range": {
         "asset": "pair-range.json",
-        "checked_over": "ui-4f5678e8c0ed",
+        "checked_over": "ui-23a7f858ed53",
         "interface_sha256": "c3d738c6ae7aea3924af183ef24c042b50294f6a613cd2d69e335e3fe75f9b1b",
         "sha256": "4a1eadc2a21a41d63f4473737de536f5f8bb1bc1b8ee4bf644817422c8cc3c49"
       }
     },
     "chart": {
-      "release": "chart-58ba480db497",
+      "release": "chart-105ea59b8819",
       "repository": "simai/ui-chart",
       "tag": null,
-      "commit": "58ba480db4973161aeb10fd2858ce991fb69a64e",
+      "commit": "105ea59b88198faef2054c3f6e0a07b71458877a",
       "tree": "smart",
       "mount": "chart",
-      "sha256": "f1037ca04a5a3c0519b0854d88396063f589de81da8c31ec671d486605b9434e",
+      "sha256": "1b9f1c00c4546b116ebc83f9a3536f24c1db92cb37129f70325d592a62033df9",
       "files": 1087,
-      "requires_framework": "ui-cb287da78ab1",
+      "requires_framework": "ui-078a4b4c6f6e",
       "package_path": "package",
-      "package_tree": "2c5710d3451880cafd6fc24c4dc87c8f61fa8d6d",
+      "package_tree": "b73930f5a6b3253eaaf10938dae17e8e3664d5f0",
       "framework_source": {
         "repository": "simai/ui-source",
-        "revision": "44a5efda6649def849c960c11ac56b2db90693b8"
+        "revision": "10145e63b9dc3325eeffd62731b4bb5881b21c12"
       },
       "builder": {
         "repository": "simai/ui-builder",
-        "revision": "993e4be571687c7f02c78fc3c779382d861f56b6"
+        "revision": "ba79e739d1f9e2568d27e030606e8f95ce91b380"
       },
-      "manifest_sha256": "cf507d1266f0eb89ff592f4c02c19b7bfdabbf142eb3ec4aa0fb71390668e6d8",
-      "receipt_sha256": "d34a144e5d5002f9cb28c7db619072ad9bf4fef1d20162ca91817eaee502f797",
+      "manifest_sha256": "85ca71ee55a54fc1eb4f593d666c47425434d0b08a2e6fd393b68b8b941b0b27",
+      "receipt_sha256": "d0255be51a96f9e0199a1ef627bb70764c62c28902628c8e6c1f9091378b74eb",
       "licence": {
         "ref": "PolyForm-Small-Business-1.0.0 OR PolyForm-Noncommercial-1.0.0 OR LicenseRef-SIMAI-Commercial",
         "tier": "bundled-larena"
       },
       "pair_range": {
         "asset": "pair-range.json",
-        "checked_over": "ui-4f5678e8c0ed",
-        "interface_sha256": "a308a7ff2cd57d9e4267d50dfee4ba17916dfe6d787c290c8fc5eea2f0e840e4",
-        "sha256": "7bde125c3730b4389bb9a136bc302eba38ea6cb79852aa6c8780d538e4fdea2f"
+        "checked_over": "ui-23a7f858ed53",
+        "interface_sha256": "6e00fdc13974c16668e4fa68410488f51f31b13bff4b1321174c781f370e6e58",
+        "sha256": "74bafa5b5f061393f20b36bc704a10a96f9490c93c96f70cef9702db4a9d9a32"
       }
     },
     "admin": {
@@ -112,23 +112,23 @@
       },
       "pair_range": {
         "asset": "pair-range.json",
-        "checked_over": "ui-4f5678e8c0ed",
+        "checked_over": "ui-23a7f858ed53",
         "interface_sha256": "dcde5ffd2a4252e43911f2f440be5d93e6613ea2be94c9603ede088328f88e9f",
         "sha256": "e0c0c805bd24db3ca3d97a79e52cdcae08e024ad711675f35657a44cbe28c627"
       }
     },
     "editor": {
-      "release": "editor-52109ce5017f",
+      "release": "editor-bf638d73f3ea",
       "repository": "simai/ui-editor",
       "tag": null,
-      "commit": "52109ce5017fff8399de9902fb215e2cfc1cc8db",
+      "commit": "bf638d73f3ea21e8d3977c8b48e93547bfd282b9",
       "tree": "smart",
       "mount": "editor",
-      "sha256": "51954258f3d98d645b640c2abf9b8ba13f9764f3cea533e1725bf0231144ffe2",
+      "sha256": "c5ff122de6436afdf4dd9afd9fcc496be25370db86d318f828926bd6dc91e3c6",
       "files": 37,
       "requires_framework": "ui-4f5678e8c0ed",
       "package_path": "package",
-      "package_tree": "989f8a4fe08b18bd7e5f017e49aa939d9de7c692",
+      "package_tree": "b6f5e3682c0525ce57efd6425dfb6050d0144367",
       "framework_source": {
         "repository": "simai/ui-source",
         "revision": "1b1b9ea7561030d59727d588da0990e5f5fb51e3"
@@ -137,33 +137,39 @@
         "repository": "simai/ui-builder",
         "revision": "58fc73027f3b40a9f6fcc82f67e89542e4f1fb05"
       },
-      "manifest_sha256": "9de802ab6b75f475c7c191521642fe1bf4d9ca3d54e238827c78bdbb6795666c",
-      "receipt_sha256": "f6ac4a013d5bdf58572147d01dd866820dc7bf2281be23cac98acfe5becd39dd",
+      "manifest_sha256": "29cb43fecd1f58241925d080a66d411a3d4b52ccbf9e1cab0c2d216dd6d93b8a",
+      "receipt_sha256": "d4f8534ea74822a0b1ac266f3e083b48d18bae9f48c7a9f82ffa161b5ffc7544",
       "licence": {
         "ref": "PolyForm-Small-Business-1.0.0 OR PolyForm-Noncommercial-1.0.0 OR LicenseRef-SIMAI-Commercial",
         "tier": "bundled-larena"
+      },
+      "pair_range": {
+        "asset": "pair-range.json",
+        "checked_over": "ui-23a7f858ed53",
+        "interface_sha256": "4f96d2fea61fe7af933deae33db888edb3410052d0019e6732159aa951720b58",
+        "sha256": "0a4f1f67b02fffd39436196dd7bfba61016baf9fc490bdb50d98678fc94957b6"
       }
     }
   },
   "framework_registry": {
     "schema_id": "simai.framework.contract-registry",
-    "compatibility_id": "ui-4f5678e8c0ed",
+    "compatibility_id": "ui-23a7f858ed53",
     "profile": "plain-assets-v1",
     "relative_path": "contract/contracts/generated/framework-contract-registry.json",
-    "file_sha256": "a1b4674471ccb06cb2ddfd141bc40616a90998b6fb7558fc42e4b2a7fcab68ff",
+    "file_sha256": "389757e7732d3aa1f13b3552489172080f6021642ab075dff34daa925bbec14a",
     "source": {
       "tag": null,
-      "commit": "0c90f0078eb901ed7f8d79a5cc8282e032bc62da",
+      "commit": "7a9e9a4ce64769cd1ccce8e357149c14f18966d2",
       "tree": "contracts/generated",
       "mount": "contract",
-      "sha256": "b5f370d220bf469c529de0fd5b86c489752a948e1a658501aac229a59f3dc52c",
+      "sha256": "90854fd81194d4721f60d85a91374316f7b4410cbe707e46c5f99e8245212028",
       "files": 2,
-      "tree_oid": "13c40027a87ae93c114381a3c1907abe7f8b76c7"
+      "tree_oid": "95ab791ee7046458c4b3f6da3b6a254875afd242"
     },
     "documentation_source": {
       "schema": "docara.documentation_source.v1",
       "relative_path": "contract/contracts/generated/documentation-source.json",
-      "file_sha256": "2af382609af70471311c0dc226a63e14ed1f50a9814fd288c930cca3c7515293"
+      "file_sha256": "baf4c50c2aae7a6c83ca97261492e5bc19cba06c200bbf5104915c207c9591a5"
     }
   },
   "boot": {
@@ -2202,13 +2208,50 @@
       },
       "package": "chart"
     },
+    "sf-tile-metric": {
+      "source": "ui/distr/smart/tile-metric",
+      "javascript": "ui/distr/smart/tile-metric/js/tile-metric.min.js",
+      "css": "ui/distr/smart/tile-metric/css/tile-metric.min.css",
+      "requires": [
+        "sf-badge",
+        "sf-icon",
+        "sf-progress-bar"
+      ],
+      "attributes": [
+        "label",
+        "value",
+        "value-text",
+        "format",
+        "unit",
+        "previous",
+        "delta",
+        "delta-format",
+        "period-text",
+        "better",
+        "max",
+        "limit-text",
+        "warning-at",
+        "error-at",
+        "status",
+        "hint",
+        "href",
+        "openable",
+        "loading",
+        "size",
+        "template",
+        "root-class",
+        "root-style",
+        "id",
+        "class"
+      ],
+      "package": "framework"
+    },
     "sf-chart-metric": {
       "source": "chart/smart/chart-metric",
       "javascript": "chart/smart/chart-metric/js/chart-metric.min.js",
       "css": "chart/smart/chart-metric/css/chart-metric.min.css",
       "requires": [
-        "sf-chart-core",
-        "sf-progress-bar"
+        "sf-tile-metric"
       ],
       "attributes": [
         "template",
