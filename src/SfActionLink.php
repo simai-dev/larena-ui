@@ -15,7 +15,7 @@ final class SfActionLink
     public static function render(
         string $href,
         string $text,
-        string $scheme = 'secondary',
+        string $scheme = 'on-surface',
         string $type = 'tonal',
         string $size = '1',
         bool $current = false,
@@ -24,6 +24,8 @@ final class SfActionLink
         self::assertEnum('type', $type, ['default', 'tonal', 'outline', 'text']);
         self::assertEnum('size', $size, ['1/3', '1/2', '1', '2', '3']);
 
+        // The Framework retired the secondary colour (journal: buttons sf-button--secondary → sf-button--on-surface).
+        $scheme = $scheme === 'secondary' ? 'on-surface' : $scheme;
         $attributes = [
             'href' => $href,
             'class' => sprintf('sf-button sf-button--%s sf-button--%s sf-button--size-%s', $type, $scheme, $size),

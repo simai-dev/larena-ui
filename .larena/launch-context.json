@@ -453,7 +453,8 @@
     "resources/simai/smart/admin-shell/read-only-route.css",
     "resources/simai/smart/icon-button/icon-button.js",
     "resources/simai/smart/table/table.js",
-    "resources/simai/smart/toggle/toggle.js"
+    "resources/simai/smart/toggle/toggle.js",
+    "src/SfActionLink.php"
   ],
   "forbidden_files": [
     "config/*",
