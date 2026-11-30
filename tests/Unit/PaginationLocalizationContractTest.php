@@ -30,15 +30,27 @@ $render = static function (array $labels) use ($manager, $activation): string {
 
 $en = $render([
     'selected-label' => 'Selected:',
-    'total-label' => 'Total:',
-    'pages-label' => 'Pages:',
     'previous-label' => 'Previous page',
     'page-label' => 'Page',
     'next-label' => 'Next page',
     'last-label' => 'Last',
 ]);
-foreach (['selected-label="Selected:"', 'pages-label="Pages:"', 'last-label="Last"'] as $attribute) {
+foreach (['selected-label="Selected:"', 'last-label="Last"'] as $attribute) {
     assert(str_contains($en, $attribute));
+}
+// Decision C97 (journal attribute-pagination-footer-labels, value-pagination-show-more-to-more): the footer says no
+// «Total:» and no «Pages:», and a paged list writes no top; the manifest refuses them.
+foreach (['total-label=', 'pages-label=', ' top'] as $retired) {
+    assert(!str_contains($en, $retired));
+}
+foreach (['top' => true, 'total-label' => 'Total:', 'pages-label' => 'Pages:'] as $retired => $value) {
+    $refused = false;
+    try {
+        $render([$retired => $value]);
+    } catch (InvalidArgumentException) {
+        $refused = true;
+    }
+    assert($refused);
 }
 foreach (['Отмечено', 'Страницы', 'Последняя'] as $russianLabel) {
     assert(!str_contains($en, $russianLabel));
@@ -47,8 +59,6 @@ foreach (['Отмечено', 'Страницы', 'Последняя'] as $russ
 $ru = $render([
     'show-more-text' => 'Показать ещё',
     'selected-label' => 'Отмечено:',
-    'total-label' => 'Всего:',
-    'pages-label' => 'Страницы:',
     'previous-label' => 'Предыдущая страница',
     'page-label' => 'Страница',
     'next-label' => 'Следующая страница',
@@ -56,7 +66,7 @@ $ru = $render([
     'page-size-label' => 'Элементов на странице',
     'aria-label' => 'Навигация по страницам',
 ]);
-foreach (['selected-label="Отмечено:"', 'pages-label="Страницы:"', 'last-label="Последняя"'] as $attribute) {
+foreach (['selected-label="Отмечено:"', 'last-label="Последняя"'] as $attribute) {
     assert(str_contains($ru, $attribute));
 }
 

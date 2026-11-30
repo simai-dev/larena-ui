@@ -19,9 +19,6 @@
         "minimum": 1,
         "maximum": 100
       },
-      "top": {
-        "type": "boolean"
-      },
       "bottom": {
         "type": "boolean"
       },
@@ -32,18 +29,6 @@
         "pattern": "\\S"
       },
       "selected-label": {
-        "type": "string",
-        "minLength": 1,
-        "maxLength": 120,
-        "pattern": "\\S"
-      },
-      "total-label": {
-        "type": "string",
-        "minLength": 1,
-        "maxLength": 120,
-        "pattern": "\\S"
-      },
-      "pages-label": {
         "type": "string",
         "minLength": 1,
         "maxLength": 120,
@@ -131,12 +116,9 @@
     "required": [
       "current",
       "total",
-      "top",
       "bottom",
       "show-more-text",
       "selected-label",
-      "total-label",
-      "pages-label",
       "previous-label",
       "page-label",
       "next-label",
@@ -273,12 +255,9 @@
     "example_props": {
       "current": 2,
       "total": 40,
-      "top": true,
       "bottom": true,
       "show-more-text": "Show more",
       "selected-label": "Selected:",
-      "total-label": "Total:",
-      "pages-label": "Pages:",
       "previous-label": "Previous page",
       "page-label": "Page",
       "next-label": "Next page",
