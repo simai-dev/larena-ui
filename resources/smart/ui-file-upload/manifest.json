@@ -1,0 +1,28 @@
+{
+  "schema": "larena.ui.smart_manifest", "schema_version": 1, "key": "ui.file_upload", "version": "1.0.0", "owner_package": "larena/ui", "kind": "smart",
+  "props": {"type": "object", "properties": {
+    "id": {"type": "string", "minLength": 1, "maxLength": 120, "pattern": "^[A-Za-z][A-Za-z0-9_-]*$"},
+    "name": {"type": "string", "minLength": 1, "maxLength": 120, "pattern": "^[A-Za-z][A-Za-z0-9_.:\\[\\]-]*$"},
+    "label": {"type": "string", "minLength": 1, "maxLength": 120, "pattern": "\\S"},
+    "help": {"type": "string", "maxLength": 500},
+    "size": {"type": "string", "enum": ["1/2", "1", "2"]},
+    "link-text": {"type": "string", "maxLength": 120},
+    "text": {"type": "string", "maxLength": 160},
+    "formats": {"type": "string", "maxLength": 160},
+    "supporting-text": {"type": "string", "maxLength": 255},
+    "accept": {"type": "string", "maxLength": 255},
+    "multiple": {"type": "boolean"},
+    "max-size": {"type": "integer", "minimum": 0},
+    "max-files": {"type": "integer", "minimum": 0},
+    "required": {"type": "boolean"},
+    "disabled": {"type": "boolean"},
+    "invalid": {"type": "boolean"},
+    "error-message": {"type": "string", "maxLength": 255},
+    "aria-label": {"type": "string", "minLength": 1, "maxLength": 120, "pattern": "\\S"}
+  }, "required": ["name", "label"], "additionalProperties": false},
+  "slots": {}, "events": {"change": {"kind": "dom", "backend_handler_binding": false}}, "views": {"default": {}}, "presets": {}, "constraints": {},
+  "render": {"strategy": "host", "renderer": "ui.sf.element"}, "frontend": {"runtime": "simai-framework", "tag": "sf-file-upload"},
+  "assets": [{"key": "simai.framework.core.css", "kind": "css", "critical": true}, {"key": "simai.framework.core.js", "kind": "javascript", "critical": true}, {"key": "simai.framework.smart_base.js", "kind": "javascript", "critical": true}, {"key": "simai.framework.bridge.js", "kind": "javascript", "critical": true}, {"key": "simai.framework.sf_icon.js", "kind": "javascript", "critical": true}, {"key": "simai.framework.sf_button_icon.css", "kind": "css", "critical": true}, {"key": "simai.framework.sf_button_icon.js", "kind": "javascript", "critical": true}, {"key": "simai.framework.sf_help_mark.css", "kind": "css", "critical": true}, {"key": "simai.framework.sf_help_mark.js", "kind": "javascript", "critical": true}, {"key": "simai.framework.sf_file_upload.js", "kind": "javascript", "critical": true}],
+  "atlas": {"visible": false, "title": "File upload", "description": "Chooses or drops files that the form sends.", "category": "inputs", "order": 30},
+  "provenance": {"source": "larena/ui", "runtime_lock": "resources/sf/runtime-lock.json", "upstream_component": "simai/ui:distr/smart/file-upload", "upstream_revision": "23a7f858ed53bfdbf42a7a187dc97ccd15d61de0", "reference_status": "source_backed"}
+}

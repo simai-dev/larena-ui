@@ -454,7 +454,8 @@
     "resources/simai/smart/icon-button/icon-button.js",
     "resources/simai/smart/table/table.js",
     "resources/simai/smart/toggle/toggle.js",
-    "src/SfActionLink.php"
+    "src/SfActionLink.php",
+    "resources/smart/ui-file-upload/manifest.json"
   ],
   "forbidden_files": [
     "config/*",

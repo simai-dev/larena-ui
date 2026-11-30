@@ -548,6 +548,45 @@
       ],
       "package": "framework"
     },
+    "sf-file-upload": {
+      "source": "ui/distr/smart/file-upload",
+      "javascript": "ui/distr/smart/file-upload/js/file-upload.min.js",
+      "css": null,
+      "requires": [
+        "sf-help-mark"
+      ],
+      "attributes": [
+        "name",
+        "size",
+        "label",
+        "help",
+        "icon",
+        "link-text",
+        "text",
+        "formats",
+        "supporting-text",
+        "accept",
+        "multiple",
+        "max-size",
+        "min-size",
+        "max-files",
+        "max-total-size",
+        "disabled",
+        "required",
+        "invalid",
+        "error-message",
+        "items",
+        "uploader",
+        "template",
+        "root-class",
+        "root-style",
+        "value",
+        "aria-label",
+        "id",
+        "class"
+      ],
+      "package": "framework"
+    },
     "sf-modal": {
       "source": "ui/distr/smart/modal",
       "javascript": "ui/distr/smart/modal/js/modal.min.js",

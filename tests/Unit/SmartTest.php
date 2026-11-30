@@ -82,4 +82,30 @@ assert(str_contains($pagination->html, 'href="/admin/cms?continuation=opaque_tok
 assert(str_contains($pagination->html, '>Next page</a>'));
 assert(!str_contains($pagination->html, 'next-href='));
 
+// The file field is the Framework's own drop area (sf-file-upload), not a text box: the form gets its file under name.
+$upload = Smart::render('sf-file-upload', ['name' => 'file', 'label' => 'File', 'help' => 'Up to 10 MB.', 'accept' => 'image/*,.pdf',
+    'max-size' => 10485760, 'required' => true, 'invalid' => true, 'error-message' => 'Choose a file.']);
+assert(str_starts_with($upload->html, '<sf-file-upload '));
+foreach (['name="file"', 'label="File"', 'help="Up to 10 MB."', 'accept="image/*,.pdf"', 'max-size="10485760"', ' required', ' invalid',
+    'error-message="Choose a file."'] as $attribute) {
+    assert(str_contains($upload->html, $attribute));
+}
+assert(!str_contains($upload->html, 'input-type=') && !str_contains($upload->html, '<input'));
+assert($upload->isSafe());
+assert(array_map(static fn ($asset): string => $asset->assetKey, $upload->assetRequirements) === [
+    'simai.framework.core.css', 'simai.framework.core.js', 'simai.framework.smart_base.js', 'simai.framework.bridge.js',
+    'simai.framework.sf_icon.js', 'simai.framework.sf_button_icon.css', 'simai.framework.sf_button_icon.js',
+    'simai.framework.sf_help_mark.css', 'simai.framework.sf_help_mark.js', 'simai.framework.sf_file_upload.js',
+]);
+// Its settings are the pinned component's: a prop it does not document, or a list for the property-only items, is refused.
+foreach ([['name' => 'file', 'input-type' => 'file'], ['name' => 'file', 'items' => []]] as $refused) {
+    $rendered = true;
+    try {
+        Smart::render('sf-file-upload', $refused);
+    } catch (InvalidArgumentException) {
+        $rendered = false;
+    }
+    assert(!$rendered);
+}
+
 echo "SmartTest passed\n";

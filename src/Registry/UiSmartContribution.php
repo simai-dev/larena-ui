@@ -45,6 +45,7 @@ final class UiSmartContribution implements SmartContributionProvider
             'ui-avatar',
             'ui-tag',
             'ui-toggle',
+            'ui-file-upload',
             'admin-collection',
             'admin-record-editor',
             'dataview-table',
