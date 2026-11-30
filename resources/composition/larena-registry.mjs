@@ -4,7 +4,7 @@ import registeredListManifest from './registered-list.type-manifest.json' with {
 export function createRegistry(framework) {
   const builtin = [...framework.createRegistry().types.values()];
   const manifest = {
-    schema: 'simai.composition.type-manifest.v1', type: 'larena.logical-file-image', version: '1.0.0',
+    schema: 'simai.composition.type-manifest', schema_version: 1, type: 'larena.logical-file-image', version: '1.0.0',
     category: 'content', mode: 'leaf', profiles: ['ui-layout'],
     data_schema: { type: 'object', additionalProperties: false, properties: {} },
     props_schema: { type: 'object', additionalProperties: false, required: ['public_id', 'extension', 'alt'], properties: {

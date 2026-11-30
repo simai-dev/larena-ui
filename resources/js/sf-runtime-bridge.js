@@ -301,7 +301,7 @@
         columns.forEach(function (key) { row[key] = display(record.values?.[key]); });
         row.actions = (record.actions || []).filter(function (action) { return actionTypes[action]; }).map(function (action) {
           var type = actionTypes[action];
-          return {component: {type: 'button-icon', props: {kind: 'icon', appearance: 'link', scheme: 'on-surface',
+          return {component: {type: 'button-icon', props: {kind: 'icon', appearance: 'ghost', scheme: 'on-surface',
             icon: type[0], value: type[1], ariaLabel: type[2]}}};
         });
         return row;
@@ -392,8 +392,8 @@
                 return typeof action.component?.props?.['@click'] === 'function';
               }).map(function (action) {
                 var props = action.component.props;
-                return {component: 'sf-button', props: {type: 'link', scheme: 'on-surface',
-                  text: props.ariaLabel, iconLeft: props.icon,
+                return {component: 'sf-button', props: {appearance: 'ghost', scheme: 'on-surface',
+                  text: props.ariaLabel, iconStart: props.icon,
                   '@click': function (click) {
                     target.closeContextMenu(false);
                     props['@click'](click);
@@ -535,11 +535,10 @@
 
   function applyReadOnlyTable(target) {
     if (!target || target.localName !== 'sf-view-table' || !target.closest('[data-larena-read-only="true"]')) return;
-    ['selectable', 'settings', 'actions'].forEach(function (attribute) {
+    // toolbar="false" hides the built-in toolbar (sf-view-table setting toolbar); no internal class is touched.
+    ['selectable', 'settings', 'actions', 'toolbar'].forEach(function (attribute) {
       if (target.getAttribute(attribute) !== 'false') target.setAttribute(attribute, 'false');
     });
-    var toolbar = target.querySelector('.sf-table-toolbar');
-    if (toolbar) toolbar.remove();
   }
 
   function syncReadOnlyTables(root) {

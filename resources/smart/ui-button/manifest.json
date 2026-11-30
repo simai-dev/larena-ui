@@ -10,8 +10,9 @@
     "properties": {
       "text": {"type": "string", "minLength": 1, "maxLength": 120, "pattern": "\\S"},
       "size": {"type": "string", "enum": ["1/3", "1/2", "1", "2", "3"]},
-      "appearance": {"type": "string", "enum": ["default", "tonal", "outline", "link"]},
-      "scheme": {"type": "string", "enum": ["primary", "secondary", "on-surface"]},
+      "appearance": {"type": "string", "enum": ["default", "tonal", "outline", "ghost", "plain", "link"]},
+      "scheme": {"type": "string", "enum": ["primary", "on-surface", "on-surface-variant", "secondary"]},
+      "status": {"type": "string", "enum": ["danger"]},
       "radius": {"type": "string", "enum": ["", "default", "square", "rounded"]},
       "loading": {"type": "boolean"},
       "disabled": {"type": "boolean"},
@@ -40,12 +41,11 @@
   "presets": {
     "primary": {"props": {"appearance": "default", "scheme": "primary"}},
     "on_surface": {"props": {"appearance": "default", "scheme": "on-surface"}},
-    "secondary": {"props": {"appearance": "tonal", "scheme": "secondary"}},
     "tonal_on_surface": {"props": {"appearance": "tonal", "scheme": "on-surface"}},
     "outline": {"props": {"appearance": "outline", "scheme": "primary"}},
     "outline_on_surface": {"props": {"appearance": "outline", "scheme": "on-surface"}},
-    "link": {"props": {"appearance": "link", "scheme": "primary"}},
-    "link_on_surface": {"props": {"appearance": "link", "scheme": "on-surface"}}
+    "ghost": {"props": {"appearance": "ghost", "scheme": "primary"}},
+    "ghost_on_surface": {"props": {"appearance": "ghost", "scheme": "on-surface"}}
   },
   "constraints": {
     "allowed_combinations": [
@@ -58,6 +58,8 @@
           ["tonal", "on-surface"],
           ["outline", "primary"],
           ["outline", "on-surface"],
+          ["ghost", "primary"],
+          ["ghost", "on-surface"],
           ["link", "primary"],
           ["link", "on-surface"]
         ]
@@ -117,7 +119,7 @@
         "description": "Starts an action such as save, create, or navigate.",
         "controls": {"text": "Text", "variant": "Variant", "size": "Size", "radius": "Corner radius", "loading": "Loading", "disabled": "Disabled"},
         "options": {
-          "variant": {"primary": "Primary", "on_surface": "Default on surface", "secondary": "Secondary tonal", "tonal_on_surface": "Tonal on surface", "outline": "Outline primary", "outline_on_surface": "Outline on surface", "link": "Link primary", "link_on_surface": "Link on surface"},
+          "variant": {"primary": "Primary", "on_surface": "Default on surface", "tonal_on_surface": "Tonal on surface", "outline": "Outline primary", "outline_on_surface": "Outline on surface", "ghost": "Ghost primary", "ghost_on_surface": "Ghost on surface"},
           "size": {"1/3": "Extra small · 1/3", "1/2": "Small · 1/2", "1": "Default · 1", "2": "Large · 2", "3": "Extra large · 3"},
           "radius": {"": "Simai Framework default", "square": "Square", "rounded": "Rounded"}
         }
@@ -127,7 +129,7 @@
         "description": "Запускает действие: сохранить, создать или перейти.",
         "controls": {"text": "Текст", "variant": "Вариант", "size": "Размер", "radius": "Скругление", "loading": "Загрузка", "disabled": "Отключена"},
         "options": {
-          "variant": {"primary": "Основная", "on_surface": "Обычная на поверхности", "secondary": "Вторичная тональная", "tonal_on_surface": "Тональная на поверхности", "outline": "Контурная основная", "outline_on_surface": "Контурная на поверхности", "link": "Ссылка основная", "link_on_surface": "Ссылка на поверхности"},
+          "variant": {"primary": "Основная", "on_surface": "Обычная на поверхности", "tonal_on_surface": "Тональная на поверхности", "outline": "Контурная основная", "outline_on_surface": "Контурная на поверхности", "ghost": "Без заливки основная", "ghost_on_surface": "Без заливки на поверхности"},
           "size": {"1/3": "Очень маленькая · 1/3", "1/2": "Маленькая · 1/2", "1": "Обычная · 1", "2": "Большая · 2", "3": "Очень большая · 3"},
           "radius": {"": "По умолчанию Simai Framework", "square": "Без скругления", "rounded": "Полностью скруглённая"}
         }

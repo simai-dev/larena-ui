@@ -103,7 +103,7 @@ final class AdminDataviewRenderer
             : new BackendRenderResult($html, $smartArtifact->render->strategy, $smartArtifact->render->hydration, $requirements);
         return new FrontendRenderArtifact(
             $backendRender,
-            new UiAssetGraph($requirements, ['smart-component:ui.dataview', 'frontend-tag:sf-table', 'source-backed:simai/ui-smart', 'larena-view:admin.dataview']),
+            new UiAssetGraph($requirements, ['smart-component:ui.dataview', 'frontend-tag:sf-view-table', 'source-backed:simai/ui-smart', 'larena-view:admin.dataview']),
             $assetActivation,
             [
                 'manifest' => $manifest->componentKey,

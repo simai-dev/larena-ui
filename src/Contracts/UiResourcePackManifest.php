@@ -26,7 +26,7 @@ final readonly class UiResourcePackManifest
         'navigation.pagination' => 'sf-pagination',
         'status.progress_scale' => 'sf-progress-scale',
         'status.tag' => 'sf-tag',
-        'theme.toggle' => 'sf-toggle',
+        'theme.toggle' => 'sf-switch',
         'toolbar.icon_button' => 'sf-button-icon',
     ];
 
@@ -43,7 +43,7 @@ final readonly class UiResourcePackManifest
         'pagination' => 'sf-pagination',
         'progress-scale' => 'sf-progress-scale',
         'tags' => 'sf-tag',
-        'toggle' => 'sf-toggle',
+        'toggle' => 'sf-switch',
         'icon-buttons' => 'sf-button-icon',
     ];
 
@@ -124,7 +124,7 @@ final readonly class UiResourcePackManifest
             'browser_smoke_ready' => true,
         ],
         'theme.toggle' => [
-            'custom_element' => 'sf-toggle',
+            'custom_element' => 'sf-switch',
             'source_backed_status' => 'larena_owned_fallback_carrier',
             'source_kind' => 'simai_framework_reference_adapter',
             'adapter_required' => true,
@@ -318,7 +318,7 @@ final readonly class UiResourcePackManifest
             'smoke_role' => 'read_only_status_marker',
         ],
         'theme.toggle' => [
-            'custom_element' => 'sf-toggle',
+            'custom_element' => 'sf-switch',
             'resource_path' => 'resources/simai/smart/toggle/toggle.js',
             'source_backed_status' => 'larena_owned_fallback_carrier',
             'smoke_role' => 'read_only_toggle_marker',

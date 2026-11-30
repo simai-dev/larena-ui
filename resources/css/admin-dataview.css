@@ -102,7 +102,7 @@
     min-width: 0;
     border: 1px solid var(--sf-outline-variant);
     border-radius: 10px;
-    background: var(--sf-surface-0);
+    background: var(--sf-surface-page);
     padding: 12px;
     box-shadow: 0 18px 44px rgb(15 23 42 / 16%);
 }
@@ -166,7 +166,7 @@
 
 .larena-dataview-table__content > sf-view-table > .sf-table thead th {
     height: 42px;
-    color: var(--sf-on-surface-muted);
+    color: var(--sf-on-surface-disabled);
     font-size: 12px;
     font-weight: 700;
     white-space: nowrap;
@@ -185,12 +185,12 @@
 }
 
 /* The linked record name sits flush with the column and shortens with an ellipsis. */
-.larena-dataview-table__content > sf-view-table > .sf-table tbody td .sf-button--link {
+.larena-dataview-table__content > sf-view-table > .sf-table tbody td .sf-button--ghost {
     max-width: 100%;
     padding-inline: 0;
 }
 
-.larena-dataview-table__content > sf-view-table > .sf-table tbody td .sf-button--link .sf-button-text-container {
+.larena-dataview-table__content > sf-view-table > .sf-table tbody td .sf-button--ghost .sf-button-text-container {
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
@@ -271,7 +271,7 @@
 }
 
 .larena-admin-record-editor__title::-webkit-details-marker { display: none; }
-.larena-admin-record-editor__title::after { content: "+"; float: inline-end; color: var(--sf-on-surface-muted); font-size: 18px; font-weight: 400; }
+.larena-admin-record-editor__title::after { content: "+"; float: inline-end; color: var(--sf-on-surface-disabled); font-size: 18px; font-weight: 400; }
 .larena-admin-record-editor[open] > .larena-admin-record-editor__title::after { content: "\2212"; }
 .larena-admin-record-editor__fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px 16px; padding: 4px 0 16px; }
 .larena-admin-record-editor__actions { display: flex; justify-content: flex-end; border-top: 1px solid var(--sf-outline-variant); padding-top: 16px; }

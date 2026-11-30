@@ -61,13 +61,13 @@ assert($default['props']['scheme'] === 'primary');
 
 $configured = $reference->resolve([
     'text' => 'Publish',
-    'variant' => 'secondary',
+    'variant' => 'tonal_on_surface',
     'size' => '2',
     'radius' => 'rounded',
     'loading' => '1',
 ], true);
 assert($configured['props']['appearance'] === 'tonal');
-assert($configured['props']['scheme'] === 'secondary');
+assert($configured['props']['scheme'] === 'on-surface');
 assert($configured['props']['loading'] === true);
 assert($configured['props']['disabled'] === true);
 assert($configured['props']['aria-label'] === 'Publish');
@@ -75,13 +75,13 @@ assert($configured['controls']['disabled'] === true);
 
 $laravelNormalized = $reference->resolve([
     'text' => 'Save',
-    'variant' => 'secondary',
+    'variant' => 'tonal_on_surface',
     'size' => '1',
     'radius' => null,
 ], true);
 assert($laravelNormalized['controls']['radius'] === '');
 assert(!array_key_exists('radius', $laravelNormalized['props']));
-assert($laravelNormalized['props']['scheme'] === 'secondary');
+assert($laravelNormalized['props']['scheme'] === 'on-surface');
 
 $artifact = (new SmartManager($registry))->render('ui.button', $configured['props'], $activation);
 assert($artifact->isRenderable());
@@ -93,7 +93,7 @@ assert(str_contains($artifact->html(), 'disabled'));
 $invalidCombinationRejected = false;
 try {
     (new SmartManager($registry))->render('ui.button', array_replace($default['props'], [
-        'appearance' => 'default', 'scheme' => 'secondary',
+        'appearance' => 'ghost', 'scheme' => 'on-surface-variant',
     ]), $activation);
 } catch (InvalidArgumentException $exception) {
     $invalidCombinationRejected = $exception->getMessage() === 'ui_smart_constraint_combination_invalid:ui.button:appearance,scheme';

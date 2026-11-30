@@ -1,8 +1,8 @@
 {
   "schema": "larena.ui.smart_manifest", "schema_version": 1, "key": "ui.icon_button", "version": "1.0.0", "owner_package": "larena/ui", "kind": "smart",
   "props": {"type": "object", "properties": {
-    "size": {"type": "string", "enum": ["1/2", "1", "2"]}, "kind": {"type": "string", "enum": ["icon", "close"]}, "appearance": {"type": "string", "enum": ["default", "tonal", "outline", "link"]},
-    "scheme": {"type": "string", "enum": ["primary", "secondary", "on-surface"]}, "icon": {"type": "string", "minLength": 1, "maxLength": 80, "pattern": "^[A-Za-z0-9_.-]+$"},
+    "size": {"type": "string", "enum": ["1/2", "1", "2"]}, "kind": {"type": "string", "enum": ["icon", "close"]}, "appearance": {"type": "string", "enum": ["default", "tonal", "outline", "ghost", "plain", "link"]},
+    "scheme": {"type": "string", "enum": ["primary", "on-surface", "on-surface-variant", "secondary"]}, "status": {"type": "string", "enum": ["danger"]}, "icon": {"type": "string", "minLength": 1, "maxLength": 80, "pattern": "^[A-Za-z0-9_.-]+$"},
     "filled": {"type": "boolean"}, "loading": {"type": "boolean"}, "disabled": {"type": "boolean"}, "native-type": {"type": "string", "enum": ["button", "submit", "reset"]},
     "aria-label": {"type": "string", "minLength": 1, "maxLength": 120, "pattern": "\\S"}, "id": {"type": "string", "minLength": 1, "maxLength": 80, "pattern": "^[A-Za-z][A-Za-z0-9_-]*$"},
     "class": {"type": "string", "minLength": 1, "maxLength": 120, "pattern": "^[A-Za-z][A-Za-z0-9 _-]*$"}

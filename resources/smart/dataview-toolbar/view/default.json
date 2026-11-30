@@ -14,7 +14,7 @@
       "preset": null,
       "modifiers": [],
       "slot": "options",
-      "props": {"size": "1", "appearance": "outlined", "mode": "select", "multiple": false, "portal": false, "value": "current-query", "name": "saved_view_id", "label": "Saved view", "required": false, "placeholder": "Saved view", "search-placeholder": "Find saved view", "search": false, "disabled": false, "aria-label": "Saved view", "id": "dataview-saved-view", "options": [{"text": "Current query", "value": "current-query", "type": "text", "size": "1", "selected": true, "disabled": false, "aria-label": "Current query"}]},
+      "props": {"size": "1", "appearance": "bordered", "mode": "select", "multiple": false, "portal": false, "value": "current-query", "name": "saved_view_id", "label": "Saved view", "required": false, "placeholder": "Saved view", "search-placeholder": "Find saved view", "search": false, "disabled": false, "aria-label": "Saved view", "id": "dataview-saved-view", "options": [{"text": "Current query", "value": "current-query", "type": "text", "size": "1", "selected": true, "disabled": false, "aria-label": "Current query"}]},
       "children": {}
     },
     "search": {

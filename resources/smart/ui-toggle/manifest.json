@@ -1,15 +1,15 @@
 {
   "schema": "larena.ui.smart_manifest", "schema_version": 1, "key": "ui.toggle", "version": "1.0.0", "owner_package": "larena/ui", "kind": "smart",
   "props": {"type": "object", "properties": {
-    "size": {"type": "string", "enum": ["1/2", "1", "2"]}, "type": {"type": "string", "enum": ["simple", "icon"]},
+    "size": {"type": "string", "enum": ["1/2", "1", "2"]}, "short": {"type": "boolean"},
     "label": {"type": "string", "minLength": 1, "maxLength": 80, "pattern": "\\S"}, "icon": {"type": "string", "minLength": 1, "maxLength": 80, "pattern": "^[A-Za-z0-9_.-]+$"},
     "checked": {"type": "boolean"}, "disabled": {"type": "boolean"}, "name": {"type": "string", "minLength": 1, "maxLength": 80, "pattern": "^[A-Za-z][A-Za-z0-9_.-]*$"},
     "value": {"type": "string", "minLength": 1, "maxLength": 80, "pattern": "\\S"}, "aria-label": {"type": "string", "minLength": 1, "maxLength": 120, "pattern": "\\S"},
     "id": {"type": "string", "minLength": 1, "maxLength": 80, "pattern": "^[A-Za-z][A-Za-z0-9_-]*$"}, "class": {"type": "string", "minLength": 1, "maxLength": 120, "pattern": "^[A-Za-z][A-Za-z0-9 _-]*$"}
-  }, "required": ["type", "checked", "disabled", "name", "value", "aria-label"], "additionalProperties": false},
+  }, "required": ["checked", "disabled", "name", "value", "aria-label"], "additionalProperties": false},
   "slots": {}, "events": {"change": {"kind": "dom", "backend_handler_binding": false}}, "views": {"default": {}}, "presets": {}, "constraints": {},
-  "render": {"strategy": "host", "renderer": "ui.sf.element"}, "frontend": {"runtime": "simai-framework", "tag": "sf-toggle"},
-  "assets": [{"key": "simai.framework.core.css", "kind": "css", "critical": true}, {"key": "simai.framework.core.js", "kind": "javascript", "critical": true}, {"key": "simai.framework.smart_base.js", "kind": "javascript", "critical": true}, {"key": "simai.framework.bridge.js", "kind": "javascript", "critical": true}, {"key": "simai.framework.sf_icon.js", "kind": "javascript", "critical": true}, {"key": "simai.framework.sf_toggle.css", "kind": "css", "critical": true}, {"key": "simai.framework.sf_toggle.js", "kind": "javascript", "critical": true}],
+  "render": {"strategy": "host", "renderer": "ui.sf.element"}, "frontend": {"runtime": "simai-framework", "tag": "sf-switch"},
+  "assets": [{"key": "simai.framework.core.css", "kind": "css", "critical": true}, {"key": "simai.framework.core.js", "kind": "javascript", "critical": true}, {"key": "simai.framework.smart_base.js", "kind": "javascript", "critical": true}, {"key": "simai.framework.bridge.js", "kind": "javascript", "critical": true}, {"key": "simai.framework.sf_icon.js", "kind": "javascript", "critical": true}, {"key": "simai.framework.sf_button_icon.css", "kind": "css", "critical": true}, {"key": "simai.framework.sf_button_icon.js", "kind": "javascript", "critical": true}, {"key": "simai.framework.sf_help_mark.css", "kind": "css", "critical": true}, {"key": "simai.framework.sf_help_mark.js", "kind": "javascript", "critical": true}, {"key": "simai.framework.sf_switch.css", "kind": "css", "critical": true}, {"key": "simai.framework.sf_switch.js", "kind": "javascript", "critical": true}],
   "atlas": {"visible": false, "title": "Toggle", "description": "Compact boolean preference.", "category": "inputs", "order": 10},
-  "provenance": {"source": "larena/ui", "runtime_lock": "resources/sf/runtime-lock.json", "upstream_component": "simai/ui-smart:smart/toggle", "upstream_revision": "eb291eaf2e9cafa6bb19d3374f46e9998ba6b742", "reference_status": "source_backed"}
+  "provenance": {"source": "larena/ui", "runtime_lock": "resources/sf/runtime-lock.json", "upstream_component": "simai/ui-smart:smart/switch", "upstream_revision": "eb291eaf2e9cafa6bb19d3374f46e9998ba6b742", "reference_status": "source_backed"}
 }

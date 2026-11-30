@@ -102,7 +102,7 @@ assert(UiResourcePackManifest::adminFrontendPackageOwnedCustomElements() === [
     'sf-pagination',
     'sf-progress-scale',
     'sf-tag',
-    'sf-toggle',
+    'sf-switch',
     'sf-button-icon',
 ]);
 foreach ($packageOwnedCarriers as $carrier) {

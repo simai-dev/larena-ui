@@ -9,7 +9,7 @@
     "type": "object",
     "properties": {
       "size": {"type": "string", "enum": ["1/3", "1/2", "1", "2", "3"]},
-      "appearance": {"type": "string", "enum": ["filled", "outlined"]},
+      "appearance": {"type": "string", "enum": ["bordered", "filled", "band", "outlined"]},
       "mode": {"type": "string", "enum": ["tag", "select"]},
       "multiple": {"type": "boolean"},
       "portal": {"type": "boolean"},
@@ -66,7 +66,7 @@
     "product_href": "/admin/ui/components/ui.dropdown",
     "example_props": {
       "size": "1",
-      "appearance": "outlined",
+      "appearance": "bordered",
       "mode": "select",
       "multiple": false,
       "portal": false,
@@ -88,7 +88,7 @@
     "controls": [
       {"key": "label", "source": "prop", "widget": "text", "min_length": 1, "max_length": 160, "mirror_props": ["aria-label"]},
       {"key": "value", "source": "prop", "widget": "select", "options": ["draft", "published"]},
-      {"key": "appearance", "source": "prop", "widget": "select"},
+      {"key": "appearance", "source": "prop", "widget": "select", "options": ["bordered", "filled", "band"]},
       {"key": "mode", "source": "prop", "widget": "select"},
       {"key": "disabled", "source": "prop", "widget": "boolean"}
     ],
@@ -100,7 +100,7 @@
         "controls": {"label": "Label", "value": "Selected value", "appearance": "Type", "mode": "Mode", "disabled": "Disabled"},
         "options": {
           "value": {"draft": "Draft", "published": "Published"},
-          "appearance": {"filled": "Filled", "outlined": "Outlined"},
+          "appearance": {"bordered": "Bordered", "filled": "Filled", "band": "Band"},
           "mode": {"tag": "Tag", "select": "Select"}
         }
       },
@@ -110,7 +110,7 @@
         "controls": {"label": "Подпись", "value": "Выбранное значение", "appearance": "Тип", "mode": "Режим", "disabled": "Отключён"},
         "options": {
           "value": {"draft": "Черновик", "published": "Опубликовано"},
-          "appearance": {"filled": "Заполненный", "outlined": "Контурный"},
+          "appearance": {"bordered": "С рамкой", "filled": "Заполненный", "band": "Полоса"},
           "mode": {"tag": "Метка", "select": "Выбор"}
         }
       }
