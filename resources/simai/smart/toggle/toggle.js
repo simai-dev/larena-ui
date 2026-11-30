@@ -1,4 +1,4 @@
-class SfToggle extends HTMLElement {
+class SfSwitch extends HTMLElement {
   connectedCallback() {
     if (this.dataset.larenaCarrierReady === '1') {
       return;
@@ -10,6 +10,6 @@ class SfToggle extends HTMLElement {
   }
 }
 
-if (!customElements.get('sf-toggle')) {
-  customElements.define('sf-toggle', SfToggle);
+if (!customElements.get('sf-switch')) {
+  customElements.define('sf-switch', SfSwitch);
 }

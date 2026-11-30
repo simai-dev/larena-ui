@@ -1,5 +1,6 @@
 {
-  "schema": "simai.composition.type-manifest.v1",
+  "schema": "simai.composition.type-manifest",
+  "schema_version": 1,
   "type": "larena.registered-list",
   "version": "1.0.0",
   "category": "content",

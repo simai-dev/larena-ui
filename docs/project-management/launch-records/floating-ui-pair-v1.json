@@ -440,6 +440,12 @@
     "resources/assets/source-backed-sf/catalog/tags/component/css/tags.css",
     "resources/assets/source-backed-sf/catalog/tags/component/js/tags.js",
     "resources/assets/source-backed-sf/catalog/tags/smart/js/tags.js",
-    "scripts/check-delivery-manifest.php"
+    "scripts/check-delivery-manifest.php",
+    "resources/assets/smart/table/table.js",
+    "resources/composition/registered-list.type-manifest.json",
+    "resources/simai/smart/admin-shell/read-only-route.css",
+    "resources/simai/smart/icon-button/icon-button.js",
+    "resources/simai/smart/table/table.js",
+    "resources/simai/smart/toggle/toggle.js"
   ]
 }

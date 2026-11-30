@@ -1,4 +1,4 @@
-class SfTable extends HTMLElement {
+class SfViewTable extends HTMLElement {
   connectedCallback() {
     if (this.dataset.larenaCarrierReady === '1') {
       return;
@@ -9,6 +9,6 @@ class SfTable extends HTMLElement {
   }
 }
 
-if (!customElements.get('sf-table')) {
-  customElements.define('sf-table', SfTable);
+if (!customElements.get('sf-view-table')) {
+  customElements.define('sf-view-table', SfViewTable);
 }

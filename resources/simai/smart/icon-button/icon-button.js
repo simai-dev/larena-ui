@@ -1,4 +1,4 @@
-class SfIconButton extends HTMLElement {
+class SfButtonIcon extends HTMLElement {
   connectedCallback() {
     if (this.dataset.larenaCarrierReady === '1') {
       return;
@@ -10,6 +10,6 @@ class SfIconButton extends HTMLElement {
   }
 }
 
-if (!customElements.get('sf-icon-button')) {
-  customElements.define('sf-icon-button', SfIconButton);
+if (!customElements.get('sf-button-icon')) {
+  customElements.define('sf-button-icon', SfButtonIcon);
 }
