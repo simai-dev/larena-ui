@@ -229,13 +229,15 @@ assert(ComponentPackageRequirements::fromComposerManifests([$admin])->check(['pa
     'component_package_lock_invalid',
     'component_package_missing:pro:larena/admin',
 ]);
-// A schema_version 5 lock holds its one set in a top-level larena slot.
+// The former top-level larena slot (the set before Framework renamed it pro) is not read: the lock is invalid,
+// alone or beside packages.
 $legacy = $lock;
-// Its set is named larena, as the component package was before Framework renamed it pro.
 $legacy['larena'] = [...$legacy['packages']['pro'], 'release' => 'larena-' . substr($legacy['packages']['pro']['commit'], 0, 12)];
-unset($legacy['packages']);
 $legacyConsumer = componentConsumer('larena/admin', ['larena' => ['releases' => '*']]);
-assert(ComponentPackageRequirements::fromComposerManifests([$legacyConsumer])->check($legacy)['status'] === 'passed');
+assert(in_array('component_package_lock_invalid', ComponentPackageRequirements::fromComposerManifests([$legacyConsumer])->check($legacy)['errors'], true));
+unset($legacy['packages']);
+$legacyResult = ComponentPackageRequirements::fromComposerManifests([$legacyConsumer])->check($legacy);
+assert($legacyResult['status'] !== 'passed' && in_array('component_package_lock_invalid', $legacyResult['errors'], true));
 
 // Package directories: every composer.json under the roots is read (the workspace this package sits in today).
 $root = sys_get_temp_dir() . '/larena-ui-component-packages-' . bin2hex(random_bytes(4));

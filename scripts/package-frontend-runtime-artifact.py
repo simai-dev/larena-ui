@@ -2,13 +2,13 @@
 """Materialize an immutable Larena UI runtime artifact.
 
 The artifact is built from the free SIMAI Framework release (simai/ui, exact Git trees) and the component
-packages built over it (components/ of simai/larena-ui, each built by the Framework builder into one archive).
+packages built over it (each built by the Framework builder into one archive).
 It is written outside any Git repository: no built bytes are committed; the lock in
 resources/sf/runtime-lock.json names the release, the packages and their hashes.
 
 Sources are published in lock order: ui, every package of `packages` (each into its own mount), the contract
-registry. A lock written before packages were a list (schema_version 5, one top-level `larena` slot) is read as
-packages.larena.
+registry. Only the current lock shape (schema_version 6, `packages`) is read: a lock with the former top-level
+`larena` slot is refused.
 """
 
 from __future__ import annotations
@@ -35,23 +35,15 @@ def is_schema(data: dict, name: str, version: int) -> bool:
 
 LOCK_SCHEMA = "larena.ui.frontend_runtime_lock"
 LOCK_SCHEMA_VERSION = 6
-LEGACY_LOCK_SCHEMA_VERSION = 5
 
 
 def runtime_lock(data: dict) -> dict:
-    """The lock in the current shape: a legacy lock's top-level `larena` slot becomes packages.larena."""
-    if is_schema(data, LOCK_SCHEMA, LOCK_SCHEMA_VERSION):
-        if "larena" in data or not isinstance(data.get("packages"), dict) or not data["packages"]:
-            raise RuntimeError("runtime_lock_packages_invalid")
-        return data
-    if not is_schema(data, LOCK_SCHEMA, LEGACY_LOCK_SCHEMA_VERSION):
+    """The lock in the current shape; the former top-level `larena` slot is refused."""
+    if not is_schema(data, LOCK_SCHEMA, LOCK_SCHEMA_VERSION):
         raise RuntimeError("runtime_lock_schema_invalid")
-    if "packages" in data or not isinstance(data.get("larena"), dict):
-        raise RuntimeError("runtime_lock_legacy_invalid")
-    normalized = {key: value for key, value in data.items() if key not in ("larena", "schema", "schema_version")}
-    normalized["packages"] = {"larena": {**data["larena"], "licence": {"ref": "Apache-2.0", "tier": "bundled-larena"}}}
-    normalized["schema"], normalized["schema_version"] = LOCK_SCHEMA, LOCK_SCHEMA_VERSION
-    return normalized
+    if "larena" in data or not isinstance(data.get("packages"), dict) or not data["packages"]:
+        raise RuntimeError("runtime_lock_packages_invalid")
+    return data
 
 
 def pair_id(lock: dict) -> str:
@@ -420,17 +412,13 @@ def pair_receipt_paths(arguments: argparse.Namespace) -> dict[str, Path]:
 
 
 def package_archives(arguments: argparse.Namespace, names: list[str]) -> dict[str, Path]:
-    """--package-archive NAME=PATH for every package; --larena-package-archive PATH names the one pinned package."""
+    """--package-archive NAME=PATH for every package."""
     archives: dict[str, Path] = {}
     for value in arguments.package_archive or []:
         name, separator, path = value.partition("=")
         if not separator or not name or not path or name in archives:
             raise RuntimeError(f"runtime_package_archive_option_invalid:{value}")
         archives[name] = Path(path)
-    if arguments.larena_package_archive is not None:
-        if len(names) != 1 or names[0] in archives:
-            raise RuntimeError("runtime_package_archive_ambiguous")
-        archives[names[0]] = arguments.larena_package_archive
     if sorted(archives) != sorted(names):
         raise RuntimeError("runtime_package_archive_set_mismatch:" + ",".join(sorted(set(names) ^ set(archives))))
     return archives
@@ -441,7 +429,6 @@ def main() -> None:
     parser.add_argument("--lock", required=True, type=Path)
     parser.add_argument("--ui-repository", required=True, type=Path)
     parser.add_argument("--package-archive", action="append", metavar="NAME=PATH")
-    parser.add_argument("--larena-package-archive", type=Path, help="the archive of the one pinned package")
     parser.add_argument("--pair-receipt", action="append", metavar="NAME=PATH", help="a set's pair receipt (pair_receipt in the lock)")
     parser.add_argument("--pair-range", action="append", metavar="NAME=PATH", help="a set's pair range (pair_range in the lock)")
     parser.add_argument("--ui-builder", type=Path, default=Path(os.environ["SIMAI_UI_BUILDER_ROOT"]) if os.environ.get("SIMAI_UI_BUILDER_ROOT") else None,

@@ -300,11 +300,9 @@ final class ComponentPackageRequirements
      */
     private static function lockPackages(array $lock): ?array
     {
+        // The former top-level `larena` slot (the package renamed pro) is not read: such a lock is invalid.
         $packages = $lock['packages'] ?? null;
-        $legacy = $lock['larena'] ?? null;
-        if ($packages === null && is_array($legacy)) {
-            $packages = ['larena' => $legacy];
-        } elseif (!is_array($packages) || $legacy !== null) {
+        if (!is_array($packages) || array_key_exists('larena', $lock)) {
             return null;
         }
         if ($packages === [] || array_is_list($packages)) {
