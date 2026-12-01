@@ -41,7 +41,7 @@ final readonly class FrontendRuntimeLock
     private const RESERVED_NAMES = ['ui', 'contract', 'framework'];
     /**
      * Where a package's components sit in its source repository (package_source.path of its receipt): the paths a
-     * repository listed here allows, components/ in every other (simai/larena-ui, simai/ui-pro). The Chart set is built
+     * repository listed here allows, components/ in every other (simai/ui-pro). The Chart set is built
      * from package/ of simai/ui-chart; simai/ui-admin held the former admin kit in components/ and holds the Admin set
      * in package/ (2026-11-23); the Editor set is built from package/ of simai/ui-editor (2026-11-26).
      */

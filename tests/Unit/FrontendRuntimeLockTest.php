@@ -265,25 +265,30 @@ $withSource['ui']['source_revision'] = 'e1';
 assert($rejected($withSource));
 
 // Sources and releases are separate. A package is built from an allowed source (ComponentPackageRequirements::
-// SOURCE_REPOSITORIES: simai/larena-ui, simai/ui-admin, simai/ui-pro from components/, simai/ui-chart and
-// simai/ui-editor from package/)
-// and released from an allowed release repository (simai/larena-ui). A lock without release_repository is released
-// from its repository, as before the split.
+// SOURCE_REPOSITORIES: simai/ui-admin, simai/ui-pro from components/, simai/ui-chart and simai/ui-editor from
+// package/) and released from an allowed release repository (simai/ui-pro). A lock without release_repository is
+// released from its repository, as before the split. simai/larena-ui, the home of the former name larena, is neither.
 $pinned = $lock->toArray();
 $pinnedName = array_key_first($pinned['packages']);
 assert(is_string($pinnedName));
 $legacy = $pinned;
 unset($legacy['packages'][$pinnedName]['release_repository']);
-$legacy['packages'][$pinnedName]['repository'] = 'simai/larena-ui';
-assert(FrontendRuntimeLock::fromArray($legacy)->packageReleaseRepository($pinnedName) === 'simai/larena-ui');
+$legacy['packages'][$pinnedName]['repository'] = 'simai/ui-pro';
+assert(FrontendRuntimeLock::fromArray($legacy)->packageReleaseRepository($pinnedName) === 'simai/ui-pro');
+$formerSource = $legacy;
+$formerSource['packages'][$pinnedName]['repository'] = 'simai/larena-ui';
+assert($rejected($formerSource));
+$formerRelease = $pinned;
+$formerRelease['packages'][$pinnedName]['release_repository'] = 'simai/larena-ui';
+assert($rejected($formerRelease));
 foreach (\Larena\Ui\Frontend\ComponentPackageRequirements::SOURCE_REPOSITORIES as $sourceRepository) {
     $sourced = $pinned;
     $sourced['packages'][$pinnedName]['repository'] = $sourceRepository;
-    $sourced['packages'][$pinnedName]['release_repository'] = 'simai/larena-ui';
+    $sourced['packages'][$pinnedName]['release_repository'] = 'simai/ui-pro';
     $sourced['packages'][$pinnedName]['package_path'] = in_array($sourceRepository, ['simai/ui-chart', 'simai/ui-editor'], true) ? 'package' : 'components';
     $sourcedLock = FrontendRuntimeLock::fromArray($sourced);
     assert($sourcedLock->package($pinnedName)['repository'] === $sourceRepository);
-    assert($sourcedLock->packageReleaseRepository($pinnedName) === 'simai/larena-ui');
+    assert($sourcedLock->packageReleaseRepository($pinnedName) === 'simai/ui-pro');
 }
 $refusal = static function (array $data): ?string {
     try {
@@ -656,7 +661,7 @@ try {
     ];
     $packageEntry = static fn (string $name, string $commit, string $sha, int $count, string $licence): array => [
         'release' => FrontendRuntimeLock::packageRelease($name, $commit),
-        'repository' => 'simai/larena-ui',
+        'repository' => 'simai/ui-pro',
         'tag' => null,
         'commit' => $commit,
         'tree' => 'smart',

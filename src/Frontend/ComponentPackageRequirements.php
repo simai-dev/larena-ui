@@ -5,15 +5,15 @@ declare(strict_types=1);
 namespace Larena\Ui\Frontend;
 
 /**
- * Which external smart-component sets (Framework component packages: `larena` today, a chat set next) the installed
+ * Which external smart-component sets (Framework component packages: `pro`, `chart`, `admin`, `editor`) the installed
  * Larena packages need, checked against the frontend runtime lock that larena/ui pins.
  *
  * A Larena package declares the sets it needs in its composer.json, next to its other install-time wiring:
  *
  *   "extra": {"larena": {"component_packages": {"<set>": {"releases": "*",
- *       "release_repository": "simai/larena-ui", "source_repositories": ["simai/larena-ui", "simai/ui-admin"]}}}}
+ *       "release_repository": "simai/ui-pro", "source_repositories": ["simai/ui-pro"]}}}}
  *
- *   releases             "*" accepts any release the lock pins; a list (["larena-3f6c86da4dd6", …]) accepts only
+ *   releases             "*" accepts any release the lock pins; a list (["pro-3f6c86da4dd6", …]) accepts only
  *                        those. Releases are <set>-<12 of commit>: commits have no order, so there is no minimum
  *                        or range.
  *   release_repository   optional; where the pinned set's GitHub release (the archive) must come from
@@ -50,24 +50,24 @@ final class ComponentPackageRequirements
     public const ANY_RELEASE = '*';
     /**
      * The repositories a component set may be built from: package_source.repository of its receipt, `repository` in
-     * the lock. The Larena admin set moved its source from components/ of simai/larena-ui to simai/ui-admin and then,
-     * with the advanced Smart components a second kit needs, to simai/ui-pro (owner decisions 2026-10-22); the
-     * earlier sources stay here so the locks they pin keep validating. The SIMAI Chart set is built from
+     * the lock. The component package `pro` is built from components/ of simai/ui-pro (owner decisions 2026-10-22),
+     * the Admin set from simai/ui-admin; simai/larena-ui, where the set was built under the former name larena, is
+     * no longer a source (a lock that names it is refused). The SIMAI Chart set is built from
      * package/ of simai/ui-chart, the Editor set (sf-editor) from package/ of simai/ui-editor. A later set (the chat
      * kit) adds its repository here. FrontendRuntimeLock and the Root release scripts read this one list.
      */
-    public const SOURCE_REPOSITORIES = ['simai/larena-ui', 'simai/ui-admin', 'simai/ui-pro', 'simai/ui-chart', 'simai/ui-editor'];
+    public const SOURCE_REPOSITORIES = ['simai/ui-admin', 'simai/ui-pro', 'simai/ui-chart', 'simai/ui-editor'];
     /**
      * Where the sets are released: the GitHub release <set>-<12> with package-<set>.tar, .sha256 and
      * package-receipt.json. The lock names it in `release_repository`; a lock without it is released from its
      * `repository`, as every lock was before sources and releases were split. The component package renamed `pro`
-     * (Framework owner decision q-4ac7d07595, 2026-11-02) is released on simai/ui-pro as pro-<12>; its copy on
-     * simai/larena-ui under the former name larena stops on 2027-01-01. The Chart set is released on simai/ui-chart
+     * (Framework owner decision q-4ac7d07595, 2026-11-02) is released on simai/ui-pro as pro-<12>; the releases on
+     * simai/larena-ui under the former name larena are history and no longer accepted. The Chart set is released on simai/ui-chart
      * as chart-<12>, the Admin set (sf-admin-menu, sf-admin-shell, sf-admin-notifications, sf-admin-activity; it left
      * Pro with pro-53cd26ab57cd, 2026-11-23) on simai/ui-admin as admin-<12>, the Editor set (sf-editor; it left Pro
      * with pro-cfaab360bb39, 2026-11-26) on simai/ui-editor as editor-<12>.
      */
-    public const RELEASE_REPOSITORIES = ['simai/larena-ui', 'simai/ui-pro', 'simai/ui-chart', 'simai/ui-admin', 'simai/ui-editor'];
+    public const RELEASE_REPOSITORIES = ['simai/ui-pro', 'simai/ui-chart', 'simai/ui-admin', 'simai/ui-editor'];
     private const NAME = '/\A[a-z][a-z0-9]*\z/';
     private const RESERVED_NAMES = ['ui', 'contract', 'framework'];
     private const DECLARATION_KEYS = ['releases', 'repository', 'release_repository', 'source_repositories'];
