@@ -21,23 +21,18 @@ use RuntimeException;
  * no release_repository: the package is released from its `repository`.
  * licence.ref is an SPDX licence expression (ids and LicenseRef-…, AND/OR/WITH, parentheses); licence.tier says how
  * Larena carries the package (bundled-larena: covered by the Larena licence).
- * A lock written before packages were a list (schema_version 5) holds its one package in a top-level `larena` slot
- * and its Smart tree base in boot.larena_base; it is read as packages.larena (licence Apache-2.0, bundled-larena).
+ * Only this shape is read: a lock with the former top-level `larena` slot or boot.larena_base is refused.
  *
  * Identity, composed in lock order:
  *   pair_id   = ui-<12 of ui commit> + for every package "-<name>-<12 of its commit>"
  *   bundle_id = <pair_id>-registry-<8 of registry sha256>-<publication profile>
- * One package named larena gives the id it always had: ui-<12>-larena-<12>-registry-<8>-exact-git-tree-v2.
  */
 final readonly class FrontendRuntimeLock
 {
     public const SCHEMA = 'larena.ui.frontend_runtime_lock';
     public const SCHEMA_VERSION = 6;
-    /** The lock format whose one package sat in a top-level `larena` slot; still read during the transition. */
-    private const LEGACY_SCHEMA_VERSION = 5;
-    private const LEGACY_PACKAGE = 'larena';
-    /** The licence the package of a legacy lock carries: the components package was Apache-2.0 when it was written. */
-    private const LEGACY_LICENCE = ['ref' => 'Apache-2.0', 'tier' => 'bundled-larena'];
+    /** The former top-level slot of the one component package (renamed pro); a lock that still has it is refused. */
+    private const FORMER_PACKAGE_SLOT = 'larena';
     /** The longest licence expression a lock may name. */
     private const LICENCE_EXPRESSION_LENGTH = 256;
     /** How deep a licence expression may nest its parentheses. */
@@ -46,7 +41,7 @@ final readonly class FrontendRuntimeLock
     private const RESERVED_NAMES = ['ui', 'contract', 'framework'];
     /**
      * Where a package's components sit in its source repository (package_source.path of its receipt): the paths a
-     * repository listed here allows, components/ in every other (simai/larena-ui, simai/ui-pro). The Chart set is built
+     * repository listed here allows, components/ in every other (simai/ui-pro). The Chart set is built
      * from package/ of simai/ui-chart; simai/ui-admin held the former admin kit in components/ and holds the Admin set
      * in package/ (2026-11-23); the Editor set is built from package/ of simai/ui-editor (2026-11-26).
      */
@@ -70,7 +65,7 @@ final readonly class FrontendRuntimeLock
     /** @param array<string, mixed> $data */
     public static function fromArray(array $data): self
     {
-        $lock = new self(self::normalized($data));
+        $lock = new self($data);
         $lock->assertValid();
 
         return $lock;
@@ -174,10 +169,6 @@ final readonly class FrontendRuntimeLock
         return '{' . implode(',', $entries) . '}';
     }
 
-    /** Transition alias: the release of the package named larena (step 3 renames it admin). */
-    public function larenaId(): string { return (string) $this->package(self::LEGACY_PACKAGE)['release']; }
-    /** Transition alias: the base of the package named larena. */
-    public function larenaBase(): string { return $this->packageBase(self::LEGACY_PACKAGE); }
     /** Where the free Framework's Smart tree sits in the published bundle. */
     public function smartBase(): string { return (string) $this->data['boot']['smart_base_path']; }
     /** Where the free Framework's runtime (core, components, utilities) sits in the published bundle. */
@@ -204,7 +195,7 @@ final readonly class FrontendRuntimeLock
         return $component;
     }
 
-    /** @return array<string, mixed> the lock in the current shape (a legacy lock comes back with packages) */
+    /** @return array<string, mixed> */
     public function toArray(): array { return $this->data; }
 
     /**
@@ -294,47 +285,6 @@ final readonly class FrontendRuntimeLock
         );
     }
 
-    /**
-     * The lock in the current shape. A legacy lock (schema_version 5, its one package in a top-level `larena`
-     * slot and the package base in boot.larena_base) is read as packages.larena.
-     *
-     * @param array<string, mixed> $data
-     * @return array<string, mixed>
-     */
-    private static function normalized(array $data): array
-    {
-        if (!SchemaName::is($data, self::SCHEMA, self::LEGACY_SCHEMA_VERSION)) {
-            return $data;
-        }
-        $package = $data[self::LEGACY_PACKAGE] ?? null;
-        $boot = $data['boot'] ?? null;
-        if (array_key_exists('packages', $data) || !is_array($package) || !is_array($boot)
-            || array_key_exists('licence', $package)
-            || !is_string($package['mount'] ?? null) || !is_string($package['tree'] ?? null)
-            || ($boot['larena_base'] ?? null) !== $package['mount'] . '/' . $package['tree'] . '/'
-        ) {
-            throw new RuntimeException('ui_frontend_runtime_legacy_lock_invalid');
-        }
-        unset($boot['larena_base']);
-        $normalized = [];
-        foreach ($data as $key => $value) {
-            if ($key === 'schema') {
-                $normalized['schema'] = self::SCHEMA;
-                $normalized['schema_version'] = self::SCHEMA_VERSION;
-            } elseif ($key === 'schema_version') {
-                continue;
-            } elseif ($key === self::LEGACY_PACKAGE) {
-                $normalized['packages'] = [self::LEGACY_PACKAGE => [...$package, 'licence' => self::LEGACY_LICENCE]];
-            } elseif ($key === 'boot') {
-                $normalized['boot'] = $boot;
-            } else {
-                $normalized[$key] = $value;
-            }
-        }
-
-        return $normalized;
-    }
-
     /** @return array{commit:string,tree:string,mount:string,archive_sha256:string,files:int} */
     private function publicationReceipt(mixed $data): array
     {
@@ -359,7 +309,7 @@ final readonly class FrontendRuntimeLock
             || !array_key_exists('tag', $this->data) || $this->data['tag'] !== null
             || preg_match('/^ui-[a-f0-9]{12}(?:-[a-z][a-z0-9]*-[a-f0-9]{12})+$/', (string) ($this->data['pair_id'] ?? '')) !== 1
             || !preg_match('/^[a-z0-9][a-z0-9._-]+$/', (string) ($this->data['bundle_id'] ?? ''))
-            || array_key_exists(self::LEGACY_PACKAGE, $this->data)
+            || array_key_exists(self::FORMER_PACKAGE_SLOT, $this->data)
         ) {
             throw new RuntimeException('ui_frontend_runtime_lock_invalid');
         }

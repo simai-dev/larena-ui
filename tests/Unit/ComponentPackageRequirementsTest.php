@@ -24,7 +24,7 @@ function componentConsumer(string $name, array $sets): array
 $admin = componentConsumer('larena/admin', ['pro' => [
     'releases' => '*',
     'release_repository' => 'simai/ui-pro',
-    'source_repositories' => ['simai/larena-ui', 'simai/ui-admin', 'simai/ui-pro'],
+    'source_repositories' => ['simai/ui-admin', 'simai/ui-pro'],
 ]]);
 
 // ok: the bundled lock pins the set admin declares, built over the pinned Framework release, with every hash.
@@ -53,7 +53,7 @@ assert($notAccepted['errors'] === ['component_package_release_not_accepted:pro:l
 assert(ComponentPackageRequirements::fromComposerManifests([$admin])->declarations() === ['larena/admin' => ['pro' => [
     'releases' => '*',
     'release_repository' => 'simai/ui-pro',
-    'source_repositories' => ['simai/larena-ui', 'simai/ui-admin', 'simai/ui-pro'],
+    'source_repositories' => ['simai/ui-admin', 'simai/ui-pro'],
 ]]]);
 
 // release repository: the pinned set is released from another repository than the declaration names.
@@ -69,16 +69,32 @@ $aliasedElsewhere = componentConsumer('larena/admin', ['pro' => ['releases' => '
 assert(ComponentPackageRequirements::fromComposerManifests([$aliasedElsewhere])->check($lock)['errors']
     === ['component_package_release_repository_mismatch:pro:larena/admin']);
 
-// source repositories: a set built from simai/ui-admin and released from simai/larena-ui passes; a declaration that
-// accepts only larena-ui refuses it; a lock that names an unknown source or release repository fails for everyone.
+// source repositories: a set built from simai/ui-admin and released from simai/ui-pro passes; a declaration that
+// accepts only simai/ui-pro refuses it; a lock that names an unknown source or release repository fails for everyone.
 $adminSourced = $lock;
 $adminSourced['packages']['pro']['repository'] = 'simai/ui-admin';
-$adminSourced['packages']['pro']['release_repository'] = 'simai/larena-ui';
-$onLarenaUi = componentConsumer('larena/admin', ['pro' => ['releases' => '*', 'release_repository' => 'simai/larena-ui',
-    'source_repositories' => ['simai/larena-ui', 'simai/ui-admin', 'simai/ui-pro']]]);
-$adminSourcedCheck = ComponentPackageRequirements::fromComposerManifests([$onLarenaUi])->check($adminSourced);
+$adminSourced['packages']['pro']['release_repository'] = 'simai/ui-pro';
+$onUiPro = componentConsumer('larena/admin', ['pro' => ['releases' => '*', 'release_repository' => 'simai/ui-pro',
+    'source_repositories' => ['simai/ui-admin', 'simai/ui-pro']]]);
+$adminSourcedCheck = ComponentPackageRequirements::fromComposerManifests([$onUiPro])->check($adminSourced);
 assert($adminSourcedCheck['status'] === 'passed' && $adminSourcedCheck['errors'] === []);
-assert(ComponentPackageRequirements::releaseRepository($adminSourced['packages']['pro']) === 'simai/larena-ui');
+assert(ComponentPackageRequirements::releaseRepository($adminSourced['packages']['pro']) === 'simai/ui-pro');
+// simai/larena-ui, where the set was built and released under the former name larena, is neither a source nor a
+// release repository any more: a lock that names it fails for everyone.
+$formerSource = $lock;
+$formerSource['packages']['pro']['repository'] = 'simai/larena-ui';
+$formerSource['packages']['pro']['release_repository'] = 'simai/ui-pro';
+assert(ComponentPackageRequirements::fromComposerManifests([])->check($formerSource)['errors']
+    === ['component_package_source_repository_invalid:pro']);
+$formerRelease = $lock;
+$formerRelease['packages']['pro']['release_repository'] = 'simai/larena-ui';
+assert(ComponentPackageRequirements::fromComposerManifests([])->check($formerRelease)['errors']
+    === ['component_package_release_repository_invalid:pro']);
+$formerUnsplit = $lock;
+$formerUnsplit['packages']['pro']['repository'] = 'simai/larena-ui';
+unset($formerUnsplit['packages']['pro']['release_repository']);
+assert(ComponentPackageRequirements::fromComposerManifests([])->check($formerUnsplit)['errors']
+    === ['component_package_source_repository_invalid:pro', 'component_package_release_repository_invalid:pro']);
 // The SIMAI Chart set, built from and released on simai/ui-chart next to pro, passes for a package that declares it;
 // pinned from any other repository it fails.
 $withChart = $lock;
@@ -98,13 +114,13 @@ assert(ComponentPackageRequirements::fromComposerManifests([])->check($chartElse
 $unsplit = $lock['packages']['pro'];
 unset($unsplit['release_repository']);
 assert(ComponentPackageRequirements::releaseRepository($unsplit) === $unsplit['repository']);
-$larenaUiOnly = componentConsumer('larena/admin', ['pro' => ['releases' => '*', 'source_repositories' => ['simai/larena-ui']]]);
-assert(ComponentPackageRequirements::fromComposerManifests([$larenaUiOnly])->check($adminSourced)['errors']
+$uiProOnly = componentConsumer('larena/admin', ['pro' => ['releases' => '*', 'source_repositories' => ['simai/ui-pro']]]);
+assert(ComponentPackageRequirements::fromComposerManifests([$uiProOnly])->check($adminSourced)['errors']
     === ['component_package_source_repository_not_accepted:pro:larena/admin']);
-$larenaUiSourced = $lock;
-$larenaUiSourced['packages']['pro']['repository'] = 'simai/larena-ui';
-unset($larenaUiSourced['packages']['pro']['release_repository']);
-assert(ComponentPackageRequirements::fromComposerManifests([$larenaUiOnly])->check($larenaUiSourced)['errors'] === []);
+$uiProSourced = $lock;
+$uiProSourced['packages']['pro']['repository'] = 'simai/ui-pro';
+unset($uiProSourced['packages']['pro']['release_repository']);
+assert(ComponentPackageRequirements::fromComposerManifests([$uiProOnly])->check($uiProSourced)['errors'] === []);
 $unknownSource = $lock;
 $unknownSource['packages']['pro']['repository'] = 'simai/elsewhere';
 $unknownSource['packages']['pro']['release_repository'] = 'simai/ui-pro';
@@ -210,7 +226,7 @@ foreach ([
     ['pro' => ['releases' => '*', 'repository' => 'not a repository']],
     ['pro' => ['releases' => '*', 'release_repository' => 'not a repository']],
     // The alias and its new name together are ambiguous.
-    ['pro' => ['releases' => '*', 'repository' => 'simai/larena-ui', 'release_repository' => 'simai/larena-ui']],
+    ['pro' => ['releases' => '*', 'repository' => 'simai/ui-pro', 'release_repository' => 'simai/ui-pro']],
     ['pro' => ['releases' => '*', 'source_repositories' => 'simai/ui-admin']],
     ['pro' => ['releases' => '*', 'source_repositories' => []]],
     ['pro' => ['releases' => '*', 'source_repositories' => ['simai/ui-admin', 'not a repository']]],
@@ -229,13 +245,15 @@ assert(ComponentPackageRequirements::fromComposerManifests([$admin])->check(['pa
     'component_package_lock_invalid',
     'component_package_missing:pro:larena/admin',
 ]);
-// A schema_version 5 lock holds its one set in a top-level larena slot.
+// The former top-level larena slot (the set before Framework renamed it pro) is not read: the lock is invalid,
+// alone or beside packages.
 $legacy = $lock;
-// Its set is named larena, as the component package was before Framework renamed it pro.
 $legacy['larena'] = [...$legacy['packages']['pro'], 'release' => 'larena-' . substr($legacy['packages']['pro']['commit'], 0, 12)];
-unset($legacy['packages']);
 $legacyConsumer = componentConsumer('larena/admin', ['larena' => ['releases' => '*']]);
-assert(ComponentPackageRequirements::fromComposerManifests([$legacyConsumer])->check($legacy)['status'] === 'passed');
+assert(in_array('component_package_lock_invalid', ComponentPackageRequirements::fromComposerManifests([$legacyConsumer])->check($legacy)['errors'], true));
+unset($legacy['packages']);
+$legacyResult = ComponentPackageRequirements::fromComposerManifests([$legacyConsumer])->check($legacy);
+assert($legacyResult['status'] !== 'passed' && in_array('component_package_lock_invalid', $legacyResult['errors'], true));
 
 // Package directories: every composer.json under the roots is read (the workspace this package sits in today).
 $root = sys_get_temp_dir() . '/larena-ui-component-packages-' . bin2hex(random_bytes(4));

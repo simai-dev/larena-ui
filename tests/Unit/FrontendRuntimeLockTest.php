@@ -200,7 +200,7 @@ foreach ([
     static function (array &$data): void { unset($data['packages']['pro']); },
     static function (array &$data): void { unset($data['packages']); },
     static function (array &$data): void { $data['packages'] = [$data['packages']['pro']]; },
-    // The legacy slot next to packages is refused: a lock names its packages once.
+    // The former top-level larena slot next to packages is refused: a lock names its packages once.
     static function (array &$data): void { $data['larena'] = $data['packages']['pro']; },
     static function (array &$data): void { $data['boot']['larena_base'] = 'larena/smart/'; },
     // A package built over another free release is refused: the two are always pinned together.
@@ -265,25 +265,30 @@ $withSource['ui']['source_revision'] = 'e1';
 assert($rejected($withSource));
 
 // Sources and releases are separate. A package is built from an allowed source (ComponentPackageRequirements::
-// SOURCE_REPOSITORIES: simai/larena-ui, simai/ui-admin, simai/ui-pro from components/, simai/ui-chart and
-// simai/ui-editor from package/)
-// and released from an allowed release repository (simai/larena-ui). A lock without release_repository is released
-// from its repository, as before the split.
+// SOURCE_REPOSITORIES: simai/ui-admin, simai/ui-pro from components/, simai/ui-chart and simai/ui-editor from
+// package/) and released from an allowed release repository (simai/ui-pro). A lock without release_repository is
+// released from its repository, as before the split. simai/larena-ui, the home of the former name larena, is neither.
 $pinned = $lock->toArray();
 $pinnedName = array_key_first($pinned['packages']);
 assert(is_string($pinnedName));
 $legacy = $pinned;
 unset($legacy['packages'][$pinnedName]['release_repository']);
-$legacy['packages'][$pinnedName]['repository'] = 'simai/larena-ui';
-assert(FrontendRuntimeLock::fromArray($legacy)->packageReleaseRepository($pinnedName) === 'simai/larena-ui');
+$legacy['packages'][$pinnedName]['repository'] = 'simai/ui-pro';
+assert(FrontendRuntimeLock::fromArray($legacy)->packageReleaseRepository($pinnedName) === 'simai/ui-pro');
+$formerSource = $legacy;
+$formerSource['packages'][$pinnedName]['repository'] = 'simai/larena-ui';
+assert($rejected($formerSource));
+$formerRelease = $pinned;
+$formerRelease['packages'][$pinnedName]['release_repository'] = 'simai/larena-ui';
+assert($rejected($formerRelease));
 foreach (\Larena\Ui\Frontend\ComponentPackageRequirements::SOURCE_REPOSITORIES as $sourceRepository) {
     $sourced = $pinned;
     $sourced['packages'][$pinnedName]['repository'] = $sourceRepository;
-    $sourced['packages'][$pinnedName]['release_repository'] = 'simai/larena-ui';
+    $sourced['packages'][$pinnedName]['release_repository'] = 'simai/ui-pro';
     $sourced['packages'][$pinnedName]['package_path'] = in_array($sourceRepository, ['simai/ui-chart', 'simai/ui-editor'], true) ? 'package' : 'components';
     $sourcedLock = FrontendRuntimeLock::fromArray($sourced);
     assert($sourcedLock->package($pinnedName)['repository'] === $sourceRepository);
-    assert($sourcedLock->packageReleaseRepository($pinnedName) === 'simai/larena-ui');
+    assert($sourcedLock->packageReleaseRepository($pinnedName) === 'simai/ui-pro');
 }
 $refusal = static function (array $data): ?string {
     try {
@@ -374,8 +379,8 @@ $labelled['schema'] = 'larena.ui.frontend_runtime_lock.v6';
 unset($labelled['schema_version']);
 assert(FrontendRuntimeLock::fromArray($labelled)->pairId() === $lock->pairId());
 
-// A legacy lock (schema_version 5: one package in a top-level larena slot, its base in boot.larena_base) is read
-// as packages.larena, licence Apache-2.0 / bundled-larena; it comes back in the current shape.
+// A lock in the former shape (schema_version 5: one package in a top-level larena slot, its base in
+// boot.larena_base) is no longer read: the package is pinned as pro, and such a lock is refused.
 $legacyFrom = static function (array $current): array {
     $legacy = [];
     foreach ($current as $key => $value) {
@@ -420,31 +425,17 @@ $asLarena = static function (array $current): array {
 };
 $larenaLock = FrontendRuntimeLock::fromArray($asLarena($lock->toArray()));
 $legacy = $legacyFrom($larenaLock->toArray());
-$fromLegacy = FrontendRuntimeLock::fromArray($legacy);
-// A legacy lock names no licence, so it reads as Apache-2.0 whatever the pinned kit carries now.
-$expectedFromLegacy = $larenaLock->toArray();
-$expectedFromLegacy['packages']['larena']['licence'] = ['ref' => 'Apache-2.0', 'tier' => 'bundled-larena'];
-assert($fromLegacy->toArray() === $expectedFromLegacy);
-assert($fromLegacy->bundleId() === $larenaLock->bundleId() && $fromLegacy->larenaBase() === 'larena/smart/');
-assert($fromLegacy->packageLicence('larena') === ['ref' => 'Apache-2.0', 'tier' => 'bundled-larena']);
-assert($fromLegacy->publicationExpectation() === $larenaLock->publicationExpectation());
+assert($rejected($legacy));
 $legacyLabelled = $legacy;
 $legacyLabelled['schema'] = 'larena.ui.frontend_runtime_lock.v5';
 unset($legacyLabelled['schema_version']);
-assert(FrontendRuntimeLock::fromArray($legacyLabelled)->toArray() === $expectedFromLegacy);
-foreach ([
-    static function (array &$data): void { $data['boot']['larena_base'] = 'ui/distr/'; },
-    static function (array &$data): void { unset($data['boot']['larena_base']); },
-    static function (array &$data): void { $data['packages'] = ['larena' => $data['larena']]; },
-    static function (array &$data): void { unset($data['larena']); },
-    static function (array &$data): void { $data['larena']['licence'] = ['ref' => 'LicenseRef-SIMAI-Pro', 'tier' => 'bundled-larena']; },
-    // The legacy shape is read only under its own version.
-    static function (array &$data): void { $data['schema_version'] = FrontendRuntimeLock::SCHEMA_VERSION; },
-] as $mutate) {
-    $data = $legacy;
-    $mutate($data);
-    assert($rejected($data));
-}
+assert($rejected($legacyLabelled));
+// Under the current version the former slot is refused too, alone or beside packages.
+$legacyCurrent = $legacy;
+$legacyCurrent['schema_version'] = FrontendRuntimeLock::SCHEMA_VERSION;
+assert($rejected($legacyCurrent));
+$legacyCurrent['packages'] = ['larena' => $legacyCurrent['larena']];
+assert($rejected($legacyCurrent));
 
 // Two packages: each pinned over the same free release, mounted under its own name, composed in lock order.
 $second = '0123456789abcdef0123456789abcdef01234567';
@@ -670,7 +661,7 @@ try {
     ];
     $packageEntry = static fn (string $name, string $commit, string $sha, int $count, string $licence): array => [
         'release' => FrontendRuntimeLock::packageRelease($name, $commit),
-        'repository' => 'simai/larena-ui',
+        'repository' => 'simai/ui-pro',
         'tag' => null,
         'commit' => $commit,
         'tree' => 'smart',
@@ -1077,19 +1068,20 @@ try {
         assert(is_string($failed) && str_ends_with($failed, ':' . $name), (string) $failed);
     }
 
-    // A legacy one-package lock is still packaged with --larena-package-archive, into the same manifest bytes.
+    // A one-package lock is packaged with --package-archive; the former --larena-package-archive option and a lock
+    // in the former shape (top-level larena slot) are refused.
     $single = $fixtureLock;
     unset($single['packages']['admin'], $single['components']['sf-admin-menu']);
     $single['pair_id'] = FrontendRuntimeLock::composePairId($uiCommit, ['larena' => str_repeat('6', 40)]);
     $single['bundle_id'] = FrontendRuntimeLock::composeBundleId($single['pair_id'], $registrySha, 'exact-git-tree-v2');
     FrontendRuntimeLock::fromArray($single);
-    [$exit, $current, $stderr] = $package($single, $fixture . '/out-single', ['--larena-package-archive', $archives['larena']]);
+    [$exit, , $stderr] = $package($single, $fixture . '/out-single', ['--package-archive', 'larena=' . $archives['larena']]);
     assert($exit === 0, $stderr);
+    [$exit] = $package($single, $fixture . '/out-single-former-option', ['--larena-package-archive', $archives['larena']]);
+    assert($exit !== 0);
     $singleLegacy = $legacyFrom($single);
-    assert(FrontendRuntimeLock::fromArray($singleLegacy)->bundleId() === $single['bundle_id']);
-    [$exit, $legacyRun, $stderr] = $package($singleLegacy, $fixture . '/out-single-legacy', ['--larena-package-archive', $archives['larena']]);
-    assert($exit === 0, $stderr);
-    assert(json_decode($current, true)['manifest_sha256'] === json_decode($legacyRun, true)['manifest_sha256']);
+    [$exit, , $stderr] = $package($singleLegacy, $fixture . '/out-single-legacy', ['--package-archive', 'larena=' . $archives['larena']]);
+    assert($exit !== 0 && str_contains($stderr, 'runtime_lock_schema_invalid'), $stderr);
 } finally {
     $removeTree($fixture);
 }
