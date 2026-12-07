@@ -8,12 +8,6 @@
   "context": "admin",
   "resources": [
     {
-      "key": "data.table.read_only_adapter",
-      "kind": "module",
-      "path": "resources/assets/smart/table/table.js",
-      "load": "critical"
-    },
-    {
       "key": "admin.shell.read_only_route.css",
       "kind": "css",
       "path": "resources/assets/admin-shell/read-only-route.css",

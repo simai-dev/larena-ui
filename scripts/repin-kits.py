@@ -12,7 +12,8 @@ from the release and the kit files, never an edit of Larena code.
 
 Usage:
   repin-kits.py write --ui-repository UI --release ui-<12> [--registry REV] --kit DIR [--kit DIR ...]
-      [--range NAME=FILE] [--licence NAME=REF] [--drop TAG] [--lock FILE] [--admin DIR [--write-admin]]
+      [--range NAME=FILE] [--licence NAME=REF] [--drop TAG] [--page-sets 'admin view'] [--lock FILE]
+      [--admin DIR [--write-admin]]
   repin-kits.py check --ui-repository UI --kit DIR [--kit DIR ...] [--range NAME=FILE] [--lock FILE] [--admin DIR]
 
 --ui-repository  a simai/ui checkout (default: SIMAI_UI_REPOSITORY); its release locks are read at --ui-ref
@@ -25,6 +26,7 @@ Usage:
                  needed only for a kit accepted by its pair range.
 --registry REV   the simai/ui commit of the contract registry bound to the release (write; default: the lock's when
                  the release is unchanged).
+--page-sets NAMES  the sets an admin page names on the core script (data-sf-sets="admin view"); default: the lock's.
 --admin DIR      a larena/admin checkout: list the AdminProductAssetManifest digests of larena/ui and larena/admin
                  files that no longer match; with --write-admin (write only) rewrite them. Nothing else outside this
                  package is written.
@@ -356,15 +358,15 @@ def compose_components(old_components: dict, release: Release, kits: dict[str, K
                 kind, _, used_name = used.partition(".")
                 if kind != "smart":
                     continue
-                # An element of the same set (sf-view uses sf-view-table): it is composed with the set, in any order.
-                if f"sf-{used_name}" in own_tags:
-                    requires.append(f"sf-{used_name}")
-                    continue
                 # A set's shared core (chart-core): its own bundle with no element, loaded once before the set's components.
                 if f"sf-{used_name}" not in components and kit.has(f"smart/{used_name}/js/{used_name}.js") \
                         and not kit.has(f"smart/{used_name}/smart.manifest.json"):
                     components[f"sf-{used_name}"] = {"source": f"{name}/smart/{used_name}", "javascript": kit.built(used_name, "js"),
                                                      "css": None, "requires": [], "attributes": [], "island": {}, "package": name}
+                # An element of the same set (sf-view uses sf-view-table): it is composed with the set, in any order.
+                if f"sf-{used_name}" in own_tags:
+                    requires.append(f"sf-{used_name}")
+                    continue
                 if f"sf-{used_name}" not in components:
                     add_free(f"sf-{used_name}")
                 if f"sf-{used_name}" not in components:
@@ -377,12 +379,23 @@ def compose_components(old_components: dict, release: Release, kits: dict[str, K
                                "requires": requires, "attributes": [*attributes, *[a for a in ("id", "class") if a not in attributes]],
                                "island": island, "package": name}
 
-    # The dense step of the admin's working area (Framework ui-faa6b51d0a1c): a data view, its table and pagination take a size.
-    for tag in ("sf-view", "sf-view-table", "sf-pagination"):
-        if tag in components and "size" not in components[tag].get("attributes", []):
-            components[tag]["attributes"] = [*components[tag].get("attributes", []), "size"]
     # The old lock's order first, new tags after: an unchanged input gives the same bytes.
     return {tag: components[tag] for tag in [*[t for t in old_components if t in components], *[t for t in components if t not in old_components]]}
+
+
+def page_set_names(arguments: argparse.Namespace, old: dict, kits: dict[str, Kit]) -> list[str]:
+    """The sets an admin page names on the core script (data-sf-sets): --page-sets, else the old lock's. Each is a
+    given kit that ships a set passport."""
+    if getattr(arguments, "page_sets", None) is not None:
+        names = [name for name in arguments.page_sets.replace(",", " ").split() if name]
+    else:
+        names = list((old.get("boot") or {}).get("sets") or [])
+    for name in names:
+        if not NAME.match(name) or name not in kits or not kits[name].passport:
+            raise Refused(f"page set {name!r} is not a given kit with a set passport")
+        if names.count(name) > 1:
+            raise Refused(f"page set {name!r} is named twice")
+    return names
 
 
 def compose(arguments: argparse.Namespace, old: dict, kits: dict[str, Kit], release: Release) -> dict:
@@ -401,8 +414,6 @@ def compose(arguments: argparse.Namespace, old: dict, kits: dict[str, Kit], rele
     if (json.loads(registry_bytes).get("compatibility") or {}).get("id") != release.id:
         raise Refused(f"the registry at {registry_revision[:12]} is not bound to {release.id}")
     registry_sha = sha256(registry_bytes)
-    # The loader takes the built smart-base.min.js itself (Framework, 2026-12-07); a release without it keeps the plain one.
-    smart_base = "ui/distr/core/js/smart-base.min.js" if release.exists("distr/core/js/smart-base.min.js") else "ui/distr/core/js/smart-base.js"
     files, _ = packager.tree_receipt(repository, registry_revision, "contracts/generated")
     packages = {}
     for name in order:
@@ -412,6 +423,9 @@ def compose(arguments: argparse.Namespace, old: dict, kits: dict[str, Kit], rele
             entry["pair_range"] = {"asset": RANGE, "checked_over": release.id,
                                    "interface_sha256": str(kit.range.get("interface_sha256")), "sha256": sha256(kit.range_bytes)}
         packages[name] = entry
+    # The loader takes the built smart-base.min.js itself (Framework, 2026-12-07); a release without it keeps the plain one.
+    smart_base = "ui/distr/core/js/smart-base.min.js" if release.exists("distr/core/js/smart-base.min.js") else "ui/distr/core/js/smart-base.js"
+    page_sets = page_set_names(arguments, old, kits)
     pair = f"ui-{release.commit[:12]}" + "".join(f"-{name}-{package['commit'][:12]}" for name, package in packages.items())
     lock = {
         "schema": packager.LOCK_SCHEMA, "schema_version": packager.LOCK_SCHEMA_VERSION, "runtime": "simai-framework",
@@ -429,7 +443,8 @@ def compose(arguments: argparse.Namespace, old: dict, kits: dict[str, Kit], rele
                                      "file_sha256": sha256(documentation_bytes)},
         },
         "boot": {"css": "ui/distr/core/css/core.min.css", "javascript": "ui/distr/core/js/core.min.js",
-                 "smart_base": smart_base, "ui_base": "ui/distr/", "smart_base_path": "ui/distr/smart/"},
+                 "smart_base": smart_base, "ui_base": "ui/distr/", "smart_base_path": "ui/distr/smart/",
+                 **({"sets": page_sets} if page_sets else {})},
         "components": compose_components(old.get("components") or {}, release, kits, set(arguments.drop or [])),
     }
     accept(kits, packages, lock, repository, arguments.ui_builder)
@@ -597,6 +612,7 @@ def main(argv: list[str]) -> int:
     parser.add_argument("--range", action="append", metavar="NAME=FILE")
     parser.add_argument("--licence", action="append", metavar="NAME=REF")
     parser.add_argument("--drop", action="append", metavar="TAG")
+    parser.add_argument("--page-sets", metavar="NAMES", help="the sets admin pages name in data-sf-sets, e.g. 'admin view'")
     parser.add_argument("--ui-builder", type=Path, default=Path(os.environ["SIMAI_UI_BUILDER_ROOT"]) if os.environ.get("SIMAI_UI_BUILDER_ROOT") else None)
     parser.add_argument("--lock", type=Path, default=DEFAULT_LOCK)
     parser.add_argument("--admin", type=Path)
@@ -607,7 +623,8 @@ def main(argv: list[str]) -> int:
             raise Refused("give --ui-repository (or SIMAI_UI_REPOSITORY) and at least one --kit")
         if arguments.write_admin and (arguments.command != "write" or arguments.admin is None):
             raise Refused("--write-admin goes with write and --admin")
-        if arguments.command == "check" and (arguments.release or arguments.registry or arguments.licence or arguments.drop):
+        if arguments.command == "check" and (arguments.release or arguments.registry or arguments.licence or arguments.drop
+                                             or arguments.page_sets is not None):
             raise Refused("check reads the release, the registry, the licences and the components from the lock")
         arguments.licence_options = pairs(arguments.licence, "--licence")
         kits = read_kits(arguments.kit, {name: Path(path) for name, path in pairs(arguments.range, "--range").items()})

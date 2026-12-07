@@ -460,7 +460,15 @@
     "tests/Python/repin_kits_test.py",
     "docs/developer/repin-kits.md",
     "resources/contracts/smart.data-view.json",
-    "tests/Unit/SourceSmartContractCatalogTest.php"
+    "tests/Unit/SourceSmartContractCatalogTest.php",
+    "resources/simai/smart/admin-menu-item/admin-menu-item.js",
+    "resources/simai/smart/avatar/avatar.js",
+    "resources/simai/smart/breadcrumbs/breadcrumbs.js",
+    "resources/simai/smart/checkbox/checkbox.js",
+    "resources/simai/smart/pagination/pagination.js",
+    "resources/simai/smart/progress-scale/progress-scale.js",
+    "resources/simai/smart/tag/tag.js",
+    "resources/simai/smart/tree-item/tree-item.js"
   ],
   "forbidden_files": [
     "config/*",

@@ -22,11 +22,8 @@ $activation = [
 ];
 
 $manager = new SmartManager(SmartRegistry::withDefaults());
-$dataviewCss = (string) file_get_contents(__DIR__ . '/../../resources/css/admin-dataview.css');
-assert(str_contains($dataviewCss, '[data-larena-slot="search"] .sf-input-label'));
-assert(str_contains($dataviewCss, '[data-larena-slot="options"] > sf-dropdown .sf-dropdown-label'));
-assert(str_contains($dataviewCss, 'clip-path: inset(50%)'));
-assert(!str_contains($dataviewCss, '.larena-dataview-query-options .sf-dropdown-label'));
+// The data view draws with the Framework set alone (owner decision 2026-12-07): larena/ui ships no stylesheet over it.
+assert(!is_file(__DIR__ . '/../../resources/css/admin-dataview.css'));
 
 $artifact = $manager->renderView('admin.collection', 'default', ['title' => 'Team members'], $activation);
 assert($artifact->isRenderable());
