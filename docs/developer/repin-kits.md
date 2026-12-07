@@ -44,6 +44,9 @@ No path to a personal folder is built in; nothing secret is read or printed.
   `set.json` and each element's `smart.manifest.json` (files, `requires` from `composition.uses`, list/object inputs as
   `island`), a free component from the release (its current folder, built files and `component.json` settings), and a
   kit with no passport (pro) keeps its components by folder. Composing the same inputs again gives the same bytes.
+  A kit element's `attributes` in the lock are a record of what the kit declared, not a gate: rendering takes any
+  plain attribute the kit ships (`SourceBackedComponentRegistry::assertPropsAllowed`), so a kit version that adds or
+  renames one needs no Larena edit. Free Framework components keep their settings list from the release.
 - What moves elsewhere is printed, not written: the identities that changed (old → new, for this package's tests and
   Root's release manifest and composer locks) and, with `--admin DIR`, the `AdminProductAssetManifest` digests of
   larena/ui and larena/admin files that no longer match. `--write-admin` rewrites those digests in that checkout; the

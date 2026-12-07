@@ -45,7 +45,8 @@ if (!is_dir($target) && !mkdir($target, 0775, true) && !is_dir($target)) {
 $write($target . '/smart-component-contract-registry.json', $registryContent);
 $write($target . '/smart-component-manifest.schema.json', $schemaContent);
 
-$required = ['smart.admin-menu', 'smart.data-view'];
+// The old sf-table contract (smart.data-view 1.0.0) is not kept: the table comes from the pro kit as it ships (2026-12-07).
+$required = ['smart.admin-menu'];
 $entries = [];
 foreach (is_array($registry['entries'] ?? null) ? $registry['entries'] : [] as $entry) {
     if (is_array($entry) && in_array($entry['id'] ?? null, $required, true)) {

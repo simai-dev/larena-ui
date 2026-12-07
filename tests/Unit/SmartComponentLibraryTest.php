@@ -155,7 +155,11 @@ foreach ($components as $key => $definition) {
         $allowedProps[] = 'items';
     }
     $manifestProps = array_keys($manifest->propsSchema['properties'] ?? []);
-    assert(array_values(array_diff($manifestProps, $allowedProps)) === []);
+    // A kit's element (sf-view-table from pro, sf-admin-menu from admin) is taken as the kit ships it: Larena's own
+    // manifest is not held to the lock's list of the kit's attributes (owner decision 2026-12-07).
+    if (($runtimeDefinition['package'] ?? 'framework') === 'framework') {
+        assert(array_values(array_diff($manifestProps, $allowedProps)) === []);
+    }
 
     $runtimeAssets = $assetRows(Smart::assetGraph($definition['tag'])->requirements);
     $manifestAssets = $assetRows($manifest->assetRequirements);
