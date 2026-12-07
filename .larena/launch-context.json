@@ -455,7 +455,10 @@
     "resources/simai/smart/table/table.js",
     "resources/simai/smart/toggle/toggle.js",
     "src/SfActionLink.php",
-    "resources/smart/ui-file-upload/manifest.json"
+    "resources/smart/ui-file-upload/manifest.json",
+    "scripts/repin-kits.py",
+    "tests/Python/repin_kits_test.py",
+    "docs/developer/repin-kits.md"
   ],
   "forbidden_files": [
     "config/*",
