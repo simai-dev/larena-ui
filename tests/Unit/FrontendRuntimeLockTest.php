@@ -8,22 +8,26 @@ use Larena\Core\Assets\VerifiedAssetBundlePublisher;
 use Larena\Ui\Frontend\FrontendRuntimeLock;
 
 $lock = FrontendRuntimeLock::bundled();
-// The free Framework release and the Larena components package built over it, pinned together.
-assert($lock->pairId() === 'ui-23a7f858ed53-pro-cfaab360bb39-chart-105ea59b8819-admin-25245d70cde8-editor-bf638d73f3ea');
-assert($lock->frameworkId() === 'ui-23a7f858ed53');
-assert($lock->packageIds() === ['pro' => 'pro-cfaab360bb39', 'chart' => 'chart-105ea59b8819', 'admin' => 'admin-25245d70cde8', 'editor' => 'editor-bf638d73f3ea']);
-// Pro is built over ui-73df5d1b4d4c and Chart over ui-078a4b4c6f6e; each carries a pair range checked over the pinned
-// pair (SIMAI Framework decision 2026-11-09).
-assert($lock->package('pro')['requires_framework'] === 'ui-73df5d1b4d4c');
-assert($lock->package('pro')['pair_range']['checked_over'] === $lock->frameworkId() && $lock->package('pro')['pair_range']['asset'] === 'pair-range.json');
+// The free Framework release and the sets built over it, pinned together: the View set (sf-view, sf-view-table,
+// sf-view-properties ...) replaced Pro on 2026-12-07 (owner decision: the view and admin sets as they ship).
+assert($lock->pairId() === 'ui-1528362d8563-chart-105ea59b8819-admin-5e9efe2d552a-editor-bf638d73f3ea-view-ace1f218e26f');
+assert($lock->frameworkId() === 'ui-1528362d8563');
+assert($lock->packageIds() === ['chart' => 'chart-105ea59b8819', 'admin' => 'admin-5e9efe2d552a', 'editor' => 'editor-bf638d73f3ea', 'view' => 'view-ace1f218e26f']);
+// Chart is built over ui-078a4b4c6f6e; it carries a pair range checked over the pinned pair (SIMAI Framework decision 2026-11-09).
 assert($lock->package('chart')['requires_framework'] === 'ui-078a4b4c6f6e');
 assert($lock->package('chart')['pair_range']['checked_over'] === $lock->frameworkId() && $lock->package('chart')['pair_range']['asset'] === 'pair-range.json');
-// The component package pro is built from simai/ui-pro and released there; inside Larena it is bundled.
-assert($lock->package('pro')['repository'] === 'simai/ui-pro' && $lock->package('pro')['package_path'] === 'components');
-assert($lock->packageReleaseRepository('pro') === 'simai/ui-pro');
+// The View set is built from package/ of simai/ui-view over the pinned pair itself and released there.
+assert($lock->package('view')['requires_framework'] === 'ui-1528362d8563');
+assert($lock->package('view')['repository'] === 'simai/ui-view' && $lock->package('view')['package_path'] === 'package');
+assert($lock->packageReleaseRepository('view') === 'simai/ui-view');
+foreach (['sf-view', 'sf-view-table', 'sf-view-properties'] as $viewTag) {
+    assert($lock->component($viewTag)['package'] === 'view' && str_starts_with($lock->component($viewTag)['source'], 'view/smart/'));
+}
+// sf-view uses sf-view-table of its own set: the lock names it as the set ships it.
+assert(in_array('sf-view-table', $lock->component('sf-view')['requires'], true));
 // The Admin set (sf-admin-menu left Pro with pro-53cd26ab57cd) is built from package/ of simai/ui-admin and released
-// there; built over ui-b4f79e1c58b7, it carries a pair range checked over the pinned pair.
-assert($lock->package('admin')['requires_framework'] === 'ui-b4f79e1c58b7');
+// there; admin 1.3.0 is built over ui-23a7f858ed53 and carries a pair range checked over the pinned pair.
+assert($lock->package('admin')['requires_framework'] === 'ui-23a7f858ed53');
 assert($lock->package('admin')['pair_range']['checked_over'] === $lock->frameworkId() && $lock->package('admin')['pair_range']['asset'] === 'pair-range.json');
 assert($lock->package('admin')['repository'] === 'simai/ui-admin' && $lock->package('admin')['package_path'] === 'package');
 assert($lock->packageReleaseRepository('admin') === 'simai/ui-admin');
@@ -39,21 +43,23 @@ assert($lock->component('sf-editor')['package'] === 'editor' && $lock->component
     && $lock->component('sf-editor')['javascript'] === 'editor/smart/editor/js/editor.min.js'
     && $lock->component('sf-editor')['css'] === 'editor/smart/editor/css/editor.min.css');
 assert($lock->packageLicence('editor') === ['ref' => 'PolyForm-Small-Business-1.0.0 OR PolyForm-Noncommercial-1.0.0 OR LicenseRef-SIMAI-Commercial', 'tier' => 'bundled-larena']);
-assert($lock->packageLicence('pro') === ['ref' => 'PolyForm-Small-Business-1.0.0 OR PolyForm-Noncommercial-1.0.0 OR LicenseRef-SIMAI-Commercial', 'tier' => 'bundled-larena']);
-assert($lock->bundleId() === 'ui-23a7f858ed53-pro-cfaab360bb39-chart-105ea59b8819-admin-25245d70cde8-editor-bf638d73f3ea-registry-389757e7-exact-git-tree-v2');
+assert($lock->packageLicence('view') === ['ref' => 'PolyForm-Small-Business-1.0.0 OR PolyForm-Noncommercial-1.0.0 OR LicenseRef-SIMAI-Commercial', 'tier' => 'bundled-larena']);
+assert($lock->bundleId() === 'ui-1528362d8563-chart-105ea59b8819-admin-5e9efe2d552a-editor-bf638d73f3ea-view-ace1f218e26f-registry-398cdd47-exact-git-tree-v2');
 assert($lock->uiBase() === 'ui/distr/' && $lock->smartBase() === 'ui/distr/smart/');
-assert($lock->packageBases() === ['pro' => 'pro/smart/', 'chart' => 'chart/smart/', 'admin' => 'admin/smart/', 'editor' => 'editor/smart/']);
-assert($lock->bootPackagesScript('/b/') === '{pro:{base:"\/b\/pro\/smart\/"},chart:{base:"\/b\/chart\/smart\/"},admin:{base:"\/b\/admin\/smart\/"},editor:{base:"\/b\/editor\/smart\/"}}');
+assert($lock->packageBases() === ['chart' => 'chart/smart/', 'admin' => 'admin/smart/', 'editor' => 'editor/smart/', 'view' => 'view/smart/']);
+assert($lock->bootPackagesScript('/b/') === '{chart:{base:"\/b\/chart\/smart\/"},admin:{base:"\/b\/admin\/smart\/"},editor:{base:"\/b\/editor\/smart\/"},view:{base:"\/b\/view\/smart\/"}}');
+// The loader takes smart-base.min.js.
+assert($lock->toArray()['boot']['smart_base'] === 'ui/distr/core/js/smart-base.min.js');
 assert($lock->publicationProfile() === 'exact-git-tree-v2');
 $registry = $lock->frameworkRegistry();
 assert(($registry['schema_id'] ?? null) === 'simai.framework.contract-registry');
 assert(($registry['compatibility_id'] ?? null) === $lock->frameworkId());
-assert(($registry['file_sha256'] ?? null) === '389757e7732d3aa1f13b3552489172080f6021642ab075dff34daa925bbec14a');
+assert(($registry['file_sha256'] ?? null) === '398cdd473dd72a536c1570d6c35eb0bc05adcca1fd1f15fde013c7aae4ef7a9d');
 
 // The lock file is written in the current shape: packages, no top-level larena slot, no boot.larena_base.
 $file = json_decode((string) file_get_contents(dirname(__DIR__, 2) . '/resources/sf/runtime-lock.json'), true, 512, JSON_THROW_ON_ERROR);
 assert($file['schema'] === 'larena.ui.frontend_runtime_lock' && $file['schema_version'] === FrontendRuntimeLock::SCHEMA_VERSION);
-assert(array_keys($file['packages']) === ['pro', 'chart', 'admin', 'editor'] && !array_key_exists('larena', $file) && !array_key_exists('larena_base', $file['boot']));
+assert(array_keys($file['packages']) === ['chart', 'admin', 'editor', 'view'] && !array_key_exists('larena', $file) && !array_key_exists('larena_base', $file['boot']));
 assert($file === $lock->toArray());
 
 // The single-package bundle id is byte-identical to the one every bundle had before packages were a list.
@@ -70,18 +76,11 @@ assert($expectation['bundle_id'] === $lock->bundleId());
 assert($expectation['publication_profile'] === $lock->publicationProfile());
 assert($expectation['sources'] === [
     [
-        'commit' => '23a7f858ed53bfdbf42a7a187dc97ccd15d61de0',
+        'commit' => '1528362d85637398ff09ec12aa8e000f901d8bdc',
         'tree' => 'distr',
         'mount' => 'ui',
-        'archive_sha256' => 'eb118f019bef3350a63c7c5b186fae2a8db8979fbe0ac9448ca9f7ef3859da3c',
-        'files' => 18455,
-    ],
-    [
-        'commit' => 'cfaab360bb397013e3eadec139b60b9d9b9f14e4',
-        'tree' => 'smart',
-        'mount' => 'pro',
-        'archive_sha256' => 'f7a75b0ce411f6868052898de1549f07399475e2340dc1cc5e5ec5941a857b5e',
-        'files' => 646,
+        'archive_sha256' => 'cbe66426931d3e251ef338e834a4526a3e59c3ccf6d75903745cc945ba090efd',
+        'files' => 18465,
     ],
     [
         'commit' => '105ea59b88198faef2054c3f6e0a07b71458877a',
@@ -91,10 +90,10 @@ assert($expectation['sources'] === [
         'files' => 1087,
     ],
     [
-        'commit' => '25245d70cde8360fcdf795b47359220e0def72a5',
+        'commit' => '5e9efe2d552a3e0ffd692814881143fc8066a95b',
         'tree' => 'smart',
         'mount' => 'admin',
-        'archive_sha256' => '6c2b67630b2dd3d7045f1d8df26173ec4dedd30cb166a68f51dccb0be2480883',
+        'archive_sha256' => 'd760ca87447cbf76e4ca509dada456dad54029ea3477bdb5fb72c4415f4bd05b',
         'files' => 161,
     ],
     [
@@ -105,10 +104,17 @@ assert($expectation['sources'] === [
         'files' => 37,
     ],
     [
-        'commit' => '7a9e9a4ce64769cd1ccce8e357149c14f18966d2',
+        'commit' => 'ace1f218e26f5aaa1b68f7e5e6c762bbbcc7ff89',
+        'tree' => 'smart',
+        'mount' => 'view',
+        'archive_sha256' => '00822a636f885832250a937a8a295e34633c7b7e133b394e059934776636dace',
+        'files' => 262,
+    ],
+    [
+        'commit' => '24d6df6f6b29ebcbb6c18f22dab7522afd955b8c',
         'tree' => 'contracts/generated',
         'mount' => 'contract',
-        'archive_sha256' => '90854fd81194d4721f60d85a91374316f7b4410cbe707e46c5f99e8245212028',
+        'archive_sha256' => '387e070d6b4860407abd28bdd6ee3c9b494f574eda4b94dd5352782a96e31743',
         'files' => 2,
     ],
 ]);
@@ -119,14 +125,14 @@ assert(count($requiredRuntimeFiles) === count(array_unique($requiredRuntimeFiles
 foreach ([
     'ui/distr/core/css/core.min.css',
     'ui/distr/core/js/core.min.js',
-    'ui/distr/core/js/smart-base.js',
+    'ui/distr/core/js/smart-base.min.js',
     'contract/contracts/generated/framework-contract-registry.json',
     'ui/distr/smart/button/js/button.min.js',
     'ui/distr/smart/input/js/input.min.js',
     'ui/distr/smart/input/css/input.min.css',
-    'pro/smart/view-table/js/view-table.min.js',
-    'pro/smart/view-table/css/view-table.min.css',
-    'pro/smart/view/js/view.min.js',
+    'view/smart/view-table/js/view-table.min.js',
+    'view/smart/view-table/css/view-table.min.css',
+    'view/smart/view/js/view.min.js',
     'admin/smart/admin-menu/js/admin-menu.min.js',
     'admin/smart/admin-menu/css/admin-menu.min.css',
     'editor/smart/editor/js/editor.min.js',
@@ -141,29 +147,29 @@ foreach ($lock->toArray()['components'] as $component) {
     }
 }
 assert(!in_array('ui/distr/', $requiredRuntimeFiles, true));
-assert(!in_array('pro/smart/', $requiredRuntimeFiles, true));
-// The three pro tags resolve inside pro's tree, the SIMAI Chart tags (sf-chart-*) inside chart's, the Admin set's
+assert(!in_array('view/smart/', $requiredRuntimeFiles, true));
+// The View set's tags (sf-view*) resolve inside view's tree, the SIMAI Chart tags (sf-chart-*) inside chart's, the Admin set's
 // (sf-admin-*) inside admin's, the Editor set's sf-editor inside editor's, every other one inside the free Smart tree.
 foreach ($lock->toArray()['components'] as $tag => $component) {
-    $package = in_array($tag, ['sf-view-table', 'sf-view', 'sf-view-properties'], true) ? 'pro'
+    $package = str_starts_with($tag, 'sf-view') ? 'view'
         : (str_starts_with($tag, 'sf-chart-') ? 'chart' : (str_starts_with($tag, 'sf-admin-') ? 'admin' : ($tag === 'sf-editor' ? 'editor' : 'framework')));
     assert($component['package'] === $package, $tag);
     assert(str_starts_with($component['javascript'], $package === 'framework' ? 'ui/distr/smart/' : $package . '/smart/'), $tag);
 }
 
-$sources = $lock->publicationSources('/tmp/ui', ['pro' => '/tmp/package-pro.tar', 'chart' => '/tmp/package-chart.tar', 'admin' => '/tmp/package-admin.tar', 'editor' => '/tmp/package-editor.tar']);
+$sources = $lock->publicationSources('/tmp/ui', ['view' => '/tmp/package-view.tar', 'chart' => '/tmp/package-chart.tar', 'admin' => '/tmp/package-admin.tar', 'editor' => '/tmp/package-editor.tar']);
 assert(count($sources) === 6);
 assert($sources[0]['repository'] === '/tmp/ui');
-assert($sources[1]['repository'] === '/tmp/package-pro.tar');
-assert($sources[2]['repository'] === '/tmp/package-chart.tar' && $sources[2]['mount'] === 'chart');
-assert($sources[3]['repository'] === '/tmp/package-admin.tar' && $sources[3]['mount'] === 'admin');
-assert($sources[4]['repository'] === '/tmp/package-editor.tar' && $sources[4]['mount'] === 'editor');
+assert($sources[1]['repository'] === '/tmp/package-chart.tar' && $sources[1]['mount'] === 'chart');
+assert($sources[2]['repository'] === '/tmp/package-admin.tar' && $sources[2]['mount'] === 'admin');
+assert($sources[3]['repository'] === '/tmp/package-editor.tar' && $sources[3]['mount'] === 'editor');
+assert($sources[4]['repository'] === '/tmp/package-view.tar' && $sources[4]['mount'] === 'view');
 assert($sources[5] === [
     'repository' => '/tmp/ui',
-    'commit' => '7a9e9a4ce64769cd1ccce8e357149c14f18966d2',
+    'commit' => '24d6df6f6b29ebcbb6c18f22dab7522afd955b8c',
     'tree' => 'contracts/generated',
     'mount' => 'contract',
-    'sha256' => '90854fd81194d4721f60d85a91374316f7b4410cbe707e46c5f99e8245212028',
+    'sha256' => '387e070d6b4860407abd28bdd6ee3c9b494f574eda4b94dd5352782a96e31743',
 ]);
 
 $rejected = static function (array $data): bool {
@@ -194,32 +200,32 @@ foreach ([
     static function (array &$data): void { $data['ui']['mount'] = '../ui'; },
     static function (array &$data): void { $data['ui']['files'] = 0; },
     static function (array &$data): void { $data['ui']['files'] = '2671'; },
-    static function (array &$data): void { $data['packages']['pro']['tree'] = 'distr'; },
-    static function (array &$data): void { $data['packages']['pro']['mount'] = 'ui'; },
-    static function (array &$data): void { $data['packages']['pro']['mount'] = 'admin'; },
-    static function (array &$data): void { unset($data['packages']['pro']); },
+    static function (array &$data): void { $data['packages']['view']['tree'] = 'distr'; },
+    static function (array &$data): void { $data['packages']['view']['mount'] = 'ui'; },
+    static function (array &$data): void { $data['packages']['view']['mount'] = 'admin'; },
+    static function (array &$data): void { unset($data['packages']['view']); },
     static function (array &$data): void { unset($data['packages']); },
-    static function (array &$data): void { $data['packages'] = [$data['packages']['pro']]; },
+    static function (array &$data): void { $data['packages'] = [$data['packages']['view']]; },
     // The former top-level larena slot next to packages is refused: a lock names its packages once.
-    static function (array &$data): void { $data['larena'] = $data['packages']['pro']; },
+    static function (array &$data): void { $data['larena'] = $data['packages']['view']; },
     static function (array &$data): void { $data['boot']['larena_base'] = 'larena/smart/'; },
     // A package built over another free release is refused: the two are always pinned together.
     // Built over another pair with neither a pair receipt nor a pair range.
-    static function (array &$data): void { $data['packages']['pro']['requires_framework'] = 'ui-000000000000'; unset($data['packages']['pro']['pair_range']); },
-    static function (array &$data): void { $data['packages']['pro']['release'] = 'larena-000000000000'; },
-    static function (array &$data): void { $data['packages']['pro']['repository'] = 'simai/ui-chat'; },
-    static function (array &$data): void { $data['packages']['pro']['package_path'] = 'src'; },
-    static function (array &$data): void { $data['packages']['pro']['builder']['revision'] = 'main'; },
-    static function (array &$data): void { $data['packages']['pro']['framework_source']['repository'] = 'simai/ui'; },
-    static function (array &$data): void { unset($data['packages']['pro']['receipt_sha256']); },
-    static function (array &$data): void { unset($data['packages']['pro']['manifest_sha256']); },
-    static function (array &$data): void { unset($data['packages']['pro']['licence']); },
-    static function (array &$data): void { $data['packages']['pro']['licence'] = ['ref' => 'Apache-2.0']; },
-    static function (array &$data): void { $data['packages']['pro']['licence']['tier'] = 'Bundled Larena'; },
-    static function (array &$data): void { $data['packages']['pro']['licence']['ref'] = ''; },
+    static function (array &$data): void { $data['packages']['view']['requires_framework'] = 'ui-000000000000'; unset($data['packages']['view']['pair_range']); },
+    static function (array &$data): void { $data['packages']['view']['release'] = 'larena-000000000000'; },
+    static function (array &$data): void { $data['packages']['view']['repository'] = 'simai/ui-chat'; },
+    static function (array &$data): void { $data['packages']['view']['package_path'] = 'src'; },
+    static function (array &$data): void { $data['packages']['view']['builder']['revision'] = 'main'; },
+    static function (array &$data): void { $data['packages']['view']['framework_source']['repository'] = 'simai/ui'; },
+    static function (array &$data): void { unset($data['packages']['view']['receipt_sha256']); },
+    static function (array &$data): void { unset($data['packages']['view']['manifest_sha256']); },
+    static function (array &$data): void { unset($data['packages']['view']['licence']); },
+    static function (array &$data): void { $data['packages']['view']['licence'] = ['ref' => 'Apache-2.0']; },
+    static function (array &$data): void { $data['packages']['view']['licence']['tier'] = 'Bundled Larena'; },
+    static function (array &$data): void { $data['packages']['view']['licence']['ref'] = ''; },
     static function (array &$data): void { $data['components']['sf-view-table']['package'] = 'framework'; },
     static function (array &$data): void { $data['components']['sf-button']['package'] = 'larena'; },
-    static function (array &$data): void { $data['components']['sf-button']['package'] = 'pro'; },
+    static function (array &$data): void { $data['components']['sf-button']['package'] = 'view'; },
     static function (array &$data): void { $data['framework_registry']['source']['files'] = 0; },
     static function (array &$data): void { $data['framework_registry']['source']['mount'] = 'smart'; },
     static function (array &$data): void { unset($data['framework_registry']['source']); },
@@ -247,15 +253,15 @@ foreach ([
 // A set built over another pair is pinned with a pair receipt of the same release for the pinned one (Framework
 // decision 2026-11-07); a receipt for a third pair, or for the pair it was built over, is refused.
 $receipted = $lock->toArray();
-unset($receipted['packages']['pro']['pair_range']);
-$receipted['packages']['pro']['requires_framework'] = 'ui-000000000000';
-$receipted['packages']['pro']['pair_receipt'] = ['pair' => $lock->frameworkId(), 'sha256' => str_repeat('b', 64), 'asset' => 'pair-receipt-' . $lock->frameworkId() . '.json'];
+unset($receipted['packages']['view']['pair_range']);
+$receipted['packages']['view']['requires_framework'] = 'ui-000000000000';
+$receipted['packages']['view']['pair_receipt'] = ['pair' => $lock->frameworkId(), 'sha256' => str_repeat('b', 64), 'asset' => 'pair-receipt-' . $lock->frameworkId() . '.json'];
 assert(!$rejected($receipted));
 $third = $receipted;
-$third['packages']['pro']['pair_receipt'] = ['pair' => 'ui-111111111111', 'sha256' => str_repeat('b', 64), 'asset' => 'pair-receipt-ui-111111111111.json'];
+$third['packages']['view']['pair_receipt'] = ['pair' => 'ui-111111111111', 'sha256' => str_repeat('b', 64), 'asset' => 'pair-receipt-ui-111111111111.json'];
 assert($rejected($third));
 $own = $receipted;
-$own['packages']['pro']['pair_receipt'] = ['pair' => 'ui-000000000000', 'sha256' => str_repeat('b', 64), 'asset' => 'pair-receipt-ui-000000000000.json'];
+$own['packages']['view']['pair_receipt'] = ['pair' => 'ui-000000000000', 'sha256' => str_repeat('b', 64), 'asset' => 'pair-receipt-ui-000000000000.json'];
 assert($rejected($own));
 // The free pair may pin its own ui-source, which a pair receipt over it must name; it is a full revision.
 $withSource = $receipted;
@@ -265,16 +271,16 @@ $withSource['ui']['source_revision'] = 'e1';
 assert($rejected($withSource));
 
 // Sources and releases are separate. A package is built from an allowed source (ComponentPackageRequirements::
-// SOURCE_REPOSITORIES: simai/ui-admin, simai/ui-pro from components/, simai/ui-chart and simai/ui-editor from
-// package/) and released from an allowed release repository (simai/ui-pro). A lock without release_repository is
+// SOURCE_REPOSITORIES: simai/ui-admin, simai/ui-pro from components/, simai/ui-chart, simai/ui-editor and
+// simai/ui-view from package/) and released from an allowed release repository (simai/ui-pro). A lock without release_repository is
 // released from its repository, as before the split. simai/larena-ui, the home of the former name larena, is neither.
 $pinned = $lock->toArray();
 $pinnedName = array_key_first($pinned['packages']);
 assert(is_string($pinnedName));
 $legacy = $pinned;
 unset($legacy['packages'][$pinnedName]['release_repository']);
-$legacy['packages'][$pinnedName]['repository'] = 'simai/ui-pro';
-assert(FrontendRuntimeLock::fromArray($legacy)->packageReleaseRepository($pinnedName) === 'simai/ui-pro');
+$legacy['packages'][$pinnedName]['repository'] = 'simai/ui-editor';
+assert(FrontendRuntimeLock::fromArray($legacy)->packageReleaseRepository($pinnedName) === 'simai/ui-editor');
 $formerSource = $legacy;
 $formerSource['packages'][$pinnedName]['repository'] = 'simai/larena-ui';
 assert($rejected($formerSource));
@@ -285,7 +291,7 @@ foreach (\Larena\Ui\Frontend\ComponentPackageRequirements::SOURCE_REPOSITORIES a
     $sourced = $pinned;
     $sourced['packages'][$pinnedName]['repository'] = $sourceRepository;
     $sourced['packages'][$pinnedName]['release_repository'] = 'simai/ui-pro';
-    $sourced['packages'][$pinnedName]['package_path'] = in_array($sourceRepository, ['simai/ui-chart', 'simai/ui-editor'], true) ? 'package' : 'components';
+    $sourced['packages'][$pinnedName]['package_path'] = in_array($sourceRepository, ['simai/ui-chart', 'simai/ui-editor', 'simai/ui-view'], true) ? 'package' : 'components';
     $sourcedLock = FrontendRuntimeLock::fromArray($sourced);
     assert($sourcedLock->package($pinnedName)['repository'] === $sourceRepository);
     assert($sourcedLock->packageReleaseRepository($pinnedName) === 'simai/ui-pro');
@@ -400,22 +406,22 @@ $legacyFrom = static function (array $current): array {
     return $legacy;
 };
 // A legacy lock had one package and it was named larena: the pinned package under that name (the pro package was
-// larena until Framework renamed it, owner decision q-4ac7d07595).
+// larena until Framework renamed it, owner decision q-4ac7d07595; today the View set stands in for it).
 $asLarena = static function (array $current): array {
-    $package = [...$current['packages']['pro'], 'release' => 'larena-' . substr($current['packages']['pro']['commit'], 0, 12), 'mount' => 'larena'];
+    $package = [...$current['packages']['view'], 'release' => 'larena-' . substr($current['packages']['view']['commit'], 0, 12), 'mount' => 'larena'];
     // A legacy lock knew no pair range: its one package was built over the pinned pair.
     unset($package['pair_range']);
     $package['requires_framework'] = $current['ui']['release'];
     $current['packages'] = ['larena' => $package];
     foreach ($current['components'] as $tag => $component) {
         // Only the one package: another set's tags (SIMAI Chart) have no package to sit in.
-        if (!in_array($component['package'], ['pro', 'framework'], true)) {
+        if (!in_array($component['package'], ['view', 'framework'], true)) {
             unset($current['components'][$tag]);
         }
-        if ($component['package'] === 'pro') {
+        if ($component['package'] === 'view') {
             $current['components'][$tag] = [...$component, 'package' => 'larena',
-                'source' => 'larena/' . substr($component['source'], 4), 'javascript' => 'larena/' . substr($component['javascript'], 4),
-                'css' => $component['css'] === null ? null : 'larena/' . substr($component['css'], 4)];
+                'source' => 'larena/' . substr($component['source'], 5), 'javascript' => 'larena/' . substr($component['javascript'], 5),
+                'css' => $component['css'] === null ? null : 'larena/' . substr($component['css'], 5)];
         }
     }
     $current['pair_id'] = FrontendRuntimeLock::composePairId($current['ui']['commit'], ['larena' => $package['commit']]);
@@ -442,7 +448,7 @@ $second = '0123456789abcdef0123456789abcdef01234567';
 $twoPackages = static function (array $current, string $commit): array {
     $data = $current;
     $data['packages']['admin'] = [
-        ...$data['packages']['pro'],
+        ...$data['packages']['view'],
         'release' => 'admin-' . substr($commit, 0, 12),
         'commit' => $commit,
         'mount' => 'admin',
@@ -468,27 +474,27 @@ $twoPackages = static function (array $current, string $commit): array {
 
     return $data;
 };
-// Built on the lock's pro and admin (chart and the Editor set left out), so the case keeps naming exactly two packages;
+// Built on the lock's view and admin (chart and the Editor set left out), so the case keeps naming exactly two packages;
 // the fixture's admin takes the place of the pinned Admin set.
 $proOnly = $lock->toArray();
 unset($proOnly['packages']['chart'], $proOnly['packages']['editor']);
 $proOnly['components'] = array_filter($proOnly['components'], static fn (array $component): bool => !in_array($component['package'], ['chart', 'editor'], true));
 $two = FrontendRuntimeLock::fromArray($twoPackages($proOnly, $second));
-// The lock's pro alone: neither chart nor the Admin set, nor their tags.
+// The lock's view alone: neither chart nor the Admin set, nor their tags.
 $proAlone = $proOnly;
 unset($proAlone['packages']['admin']);
 $proAlone['components'] = array_filter($proAlone['components'], static fn (array $component): bool => $component['package'] !== 'admin');
-assert($two->pairId() === 'ui-23a7f858ed53-pro-cfaab360bb39-admin-0123456789ab');
-assert($two->bundleId() === 'ui-23a7f858ed53-pro-cfaab360bb39-admin-0123456789ab-registry-389757e7-exact-git-tree-v2');
-assert($two->packageIds() === ['pro' => 'pro-cfaab360bb39', 'admin' => 'admin-0123456789ab']);
-assert($two->packageBases() === ['pro' => 'pro/smart/', 'admin' => 'admin/smart/']);
+assert($two->pairId() === 'ui-1528362d8563-admin-0123456789ab-view-ace1f218e26f');
+assert($two->bundleId() === 'ui-1528362d8563-admin-0123456789ab-view-ace1f218e26f-registry-398cdd47-exact-git-tree-v2');
+assert($two->packageIds() === ['admin' => 'admin-0123456789ab', 'view' => 'view-ace1f218e26f']);
+assert($two->packageBases() === ['admin' => 'admin/smart/', 'view' => 'view/smart/']);
 assert($two->packageLicence('admin') === ['ref' => 'LicenseRef-SIMAI-Pro', 'tier' => 'bundled-larena']);
 // The boot config declares every pinned package, in lock order.
-assert($two->bootPackagesScript('/b/') === '{pro:{base:"\/b\/pro\/smart\/"},admin:{base:"\/b\/admin\/smart\/"}}');
-assert(array_column($two->publicationExpectation()['sources'], 'mount') === ['ui', 'pro', 'admin', 'contract']);
+assert($two->bootPackagesScript('/b/') === '{admin:{base:"\/b\/admin\/smart\/"},view:{base:"\/b\/view\/smart\/"}}');
+assert(array_column($two->publicationExpectation()['sources'], 'mount') === ['ui', 'admin', 'view', 'contract']);
 assert(in_array('admin/smart/admin-menu/js/admin-menu.js', $two->requiredRuntimeFiles(), true));
-$twoSources = $two->publicationSources('/tmp/ui', ['admin' => '/tmp/package-admin.tar', 'pro' => '/tmp/package-larena.tar']);
-assert(array_column($twoSources, 'repository') === ['/tmp/ui', '/tmp/package-larena.tar', '/tmp/package-admin.tar', '/tmp/ui']);
+$twoSources = $two->publicationSources('/tmp/ui', ['admin' => '/tmp/package-admin.tar', 'view' => '/tmp/package-view.tar']);
+assert(array_column($twoSources, 'repository') === ['/tmp/ui', '/tmp/package-admin.tar', '/tmp/package-view.tar', '/tmp/ui']);
 foreach ([
     static fn () => $two->publicationSources('/tmp/ui', '/tmp/package-larena.tar'),
     static fn () => $two->publicationSources('/tmp/ui', ['chat' => '/tmp/package-larena.tar']),
@@ -515,11 +521,11 @@ foreach ([
     assert($rejected($data));
 }
 
-// A component set next to pro: SIMAI Chart, built from package/ of simai/ui-chart and released there (no
+// A component set next to view: SIMAI Chart, built from package/ of simai/ui-chart and released there (no
 // release_repository), mounted under chart.
 $withChart = static function (array $current): array {
     $current['packages']['chart'] = [
-        ...$current['packages']['pro'],
+        ...$current['packages']['view'],
         'release' => 'chart-105ea59b8819',
         'repository' => 'simai/ui-chart',
         'commit' => '105ea59b88198faef2054c3f6e0a07b71458877a',
@@ -538,17 +544,18 @@ $withChart = static function (array $current): array {
 
     return $current;
 };
-// Adding the set to the lock's pro alone gives pro and chart; the pinned Admin and Editor sets after them give the
-// pinned pair: Larena pins Chart next to pro, then the Admin set, then the Editor set.
+// Adding the set to the lock's view alone gives view and chart; in the pinned order (Chart, the Admin set, the
+// Editor set, then the View set) with the pinned Admin and Editor sets they give the pinned pair.
 $chartLock = FrontendRuntimeLock::fromArray($withChart($proAlone));
-assert($chartLock->pairId() === 'ui-23a7f858ed53-pro-cfaab360bb39-chart-105ea59b8819');
-assert($chartLock->packageIds() === ['pro' => 'pro-cfaab360bb39', 'chart' => 'chart-105ea59b8819']);
+assert($chartLock->pairId() === 'ui-1528362d8563-view-ace1f218e26f-chart-105ea59b8819');
+assert($chartLock->packageIds() === ['view' => 'view-ace1f218e26f', 'chart' => 'chart-105ea59b8819']);
 assert($chartLock->packageReleaseRepository('chart') === 'simai/ui-chart');
-assert($chartLock->packageBases() === ['pro' => 'pro/smart/', 'chart' => 'chart/smart/']);
-assert(array_column($chartLock->publicationExpectation()['sources'], 'mount') === ['ui', 'pro', 'chart', 'contract']);
+assert($chartLock->packageBases() === ['view' => 'view/smart/', 'chart' => 'chart/smart/']);
+assert(array_column($chartLock->publicationExpectation()['sources'], 'mount') === ['ui', 'view', 'chart', 'contract']);
 $withLockAdmin = $chartLock->toArray();
-$withLockAdmin['packages']['admin'] = $lock->package('admin');
-$withLockAdmin['packages']['editor'] = $lock->package('editor');
+$withLockAdmin['packages'] = ['chart' => $lock->package('chart'), 'admin' => $lock->package('admin'),
+    'editor' => $lock->package('editor'), 'view' => $withLockAdmin['packages']['view']];
+$withLockAdmin['boot'] = $lock->toArray()['boot'];
 $withLockAdmin['components'] = $lock->toArray()['components'];
 $withLockAdmin['pair_id'] = FrontendRuntimeLock::composePairId($withLockAdmin['ui']['commit'], array_map(
     static fn (array $package): string => $package['commit'],
@@ -570,10 +577,9 @@ foreach ([
     $data['packages']['chart'][$field] = $value;
     assert($refusal($data) === $error, $field . '=' . $value);
 }
-// pro keeps its rules: it is built from components/; the set's package/ path belongs to simai/ui-chart only, and
-// simai/ui-chart gives no components/ path.
+// Each set keeps its rules: simai/ui-view gives no components/ path, and simai/ui-chart gives none either.
 $proAsSet = $chartLock->toArray();
-$proAsSet['packages']['pro']['package_path'] = 'package';
+$proAsSet['packages']['view']['package_path'] = 'components';
 assert($refusal($proAsSet) === 'ui_frontend_runtime_source_layout_invalid');
 $chartAsPro = $chartLock->toArray();
 $chartAsPro['packages']['chart']['package_path'] = 'components';

@@ -54,9 +54,11 @@ final class ComponentPackageRequirements
      * the Admin set from simai/ui-admin; simai/larena-ui, where the set was built under the former name larena, is
      * no longer a source (a lock that names it is refused). The SIMAI Chart set is built from
      * package/ of simai/ui-chart, the Editor set (sf-editor) from package/ of simai/ui-editor. A later set (the chat
-     * kit) adds its repository here. FrontendRuntimeLock and the Root release scripts read this one list.
+     * kit) adds its repository here. The View set (sf-view, sf-view-table, sf-view-properties ...) is built from package/
+     * of simai/ui-view; it replaces Pro in the admin (owner decision 2026-12-07: the view and admin sets as they ship).
+     * FrontendRuntimeLock and the Root release scripts read this one list.
      */
-    public const SOURCE_REPOSITORIES = ['simai/ui-admin', 'simai/ui-pro', 'simai/ui-chart', 'simai/ui-editor'];
+    public const SOURCE_REPOSITORIES = ['simai/ui-admin', 'simai/ui-pro', 'simai/ui-chart', 'simai/ui-editor', 'simai/ui-view'];
     /**
      * Where the sets are released: the GitHub release <set>-<12> with package-<set>.tar, .sha256 and
      * package-receipt.json. The lock names it in `release_repository`; a lock without it is released from its
@@ -65,9 +67,9 @@ final class ComponentPackageRequirements
      * simai/larena-ui under the former name larena are history and no longer accepted. The Chart set is released on simai/ui-chart
      * as chart-<12>, the Admin set (sf-admin-menu, sf-admin-shell, sf-admin-notifications, sf-admin-activity; it left
      * Pro with pro-53cd26ab57cd, 2026-11-23) on simai/ui-admin as admin-<12>, the Editor set (sf-editor; it left Pro
-     * with pro-cfaab360bb39, 2026-11-26) on simai/ui-editor as editor-<12>.
+     * with pro-cfaab360bb39, 2026-11-26) on simai/ui-editor as editor-<12>, the View set on simai/ui-view as view-<12>.
      */
-    public const RELEASE_REPOSITORIES = ['simai/ui-pro', 'simai/ui-chart', 'simai/ui-admin', 'simai/ui-editor'];
+    public const RELEASE_REPOSITORIES = ['simai/ui-pro', 'simai/ui-chart', 'simai/ui-admin', 'simai/ui-editor', 'simai/ui-view'];
     private const NAME = '/\A[a-z][a-z0-9]*\z/';
     private const RESERVED_NAMES = ['ui', 'contract', 'framework'];
     private const DECLARATION_KEYS = ['releases', 'repository', 'release_repository', 'source_repositories'];
