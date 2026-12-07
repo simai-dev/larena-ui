@@ -117,6 +117,7 @@
       "@test:composite-port",
       "@test:composition-schema",
       "@test:composition-list",
+      "@test:repin-kits",
       "@test:dependency",
       "@component-packages:check",
       "@evidence:check",
@@ -126,7 +127,8 @@
     "test:composition-routing-host": "node --test tests/JavaScript/composition-routing-host.test.mjs",
     "test:port-bridge": "node --test tests/JavaScript/port-bridge.test.mjs",
     "test:composite-port": "node --test tests/JavaScript/composite-port.test.mjs",
-    "test:composition-schema": "@php -d zend.assertions=1 -d assert.exception=1 tests/Unit/FrameworkDocumentSchemaValidatorTest.php"
+    "test:composition-schema": "@php -d zend.assertions=1 -d assert.exception=1 tests/Unit/FrameworkDocumentSchemaValidatorTest.php",
+    "test:repin-kits": "python3 -I tests/Python/repin_kits_test.py"
   },
   "config": {
     "sort-packages": true,

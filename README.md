@@ -8,6 +8,12 @@ claim production readiness or readiness of every Larena package.
 
 Documentation of SIMAI Framework and its components (in Russian): https://ui.simai.io/
 
+## Raising a kit (release train)
+
+The SIMAI Framework kits (pro, chart, admin, editor ...) are used as they are: a new kit version is a new runtime lock
+written by `scripts/repin-kits.py write` from the kit's release files, checked by `scripts/repin-kits.py check`. See
+[docs/developer/repin-kits.md](docs/developer/repin-kits.md).
+
 ## Admin components moved to simai/ui-admin
 
 The admin Smart components (`sf-view-table`, `sf-view`, `sf-view-properties`,
