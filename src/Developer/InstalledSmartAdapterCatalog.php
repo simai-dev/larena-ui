@@ -84,7 +84,6 @@ final readonly class InstalledSmartAdapterCatalog
                 'reuse_mode' => $sourceContract['reuse_mode'],
                 'required_action' => match ($id) {
                     'ui.admin_menu' => 'Render the complete adapter through Larena\\Ui\\Facades\\Smart.',
-                    'ui.dataview' => 'Render the complete dataview.table composition; keep query and access semantics in larena/dataview.',
                     default => 'Use the registered Smart adapter.',
                 },
             ];

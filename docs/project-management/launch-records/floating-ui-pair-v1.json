@@ -451,6 +451,8 @@
     "resources/smart/ui-file-upload/manifest.json",
     "scripts/repin-kits.py",
     "tests/Python/repin_kits_test.py",
-    "docs/developer/repin-kits.md"
+    "docs/developer/repin-kits.md",
+    "resources/contracts/smart.data-view.json",
+    "tests/Unit/SourceSmartContractCatalogTest.php"
   ]
 }

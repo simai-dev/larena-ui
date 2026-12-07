@@ -81,11 +81,28 @@ final readonly class SourceBackedComponentRegistry
         if (in_array($tag, ['sf-admin-menu', 'sf-breadcrumbs'], true)) {
             $allowed = [...$allowed, 'items'];
         }
-        foreach (array_keys($props) as $key) {
-            if (!in_array($key, $allowed, true)) {
+        // A kit's element (pro, admin, chart, editor ...) is taken as the kit ships it (owner decision 2026-12-07): its
+        // attributes are the kit's business, so a name the lock does not list passes when it can be an attribute at all.
+        $kit = ($definition['package'] ?? 'framework') !== 'framework';
+        foreach ($props as $key => $value) {
+            if (!in_array($key, $allowed, true) && !($kit && self::kitAttribute((string) $key, $value))) {
                 throw new InvalidArgumentException('ui_smart_prop_unknown:' . $tag . ':' . (string) $key);
             }
         }
+    }
+
+    /**
+     * A name a kit's element may take beyond the lock's list: a plain attribute (lower-case words joined by hyphens)
+     * with a scalar value, never an event handler (`on…`) nor a name the host owns (`data-*`, `slot`, `hidden`,
+     * `style`, `is`). A list or an object goes in the element's settings island only when the kit's manifest says so.
+     */
+    private static function kitAttribute(string $name, mixed $value): bool
+    {
+        return preg_match('/^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$/D', $name) === 1
+            && preg_match('/^on[a-z]+$/D', $name) !== 1
+            && !str_starts_with($name, 'data-')
+            && !in_array($name, ['slot', 'hidden', 'style', 'is'], true)
+            && ($value === null || is_scalar($value));
     }
 
     public function pairId(): string { return $this->lock->pairId(); }

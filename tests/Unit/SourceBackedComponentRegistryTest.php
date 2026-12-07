@@ -34,12 +34,34 @@ $registry->assertPropsAllowed('sf-view-table', ['aria-label' => 'Pages', 'data' 
 $registry->assertPropsAllowed('sf-view', ['id' => 'cms-records', 'aria-label' => 'Records']);
 $registry->assertPropsAllowed('sf-input', ['label' => 'Title', 'required' => true, 'invalid' => false, 'autocomplete' => 'new-password']);
 $registry->assertPropsAllowed('sf-view-table', ['selectable' => false, 'settings' => false, 'actions' => false]);
-try {
-    $registry->assertPropsAllowed('sf-view-table', ['read-only' => 'true']);
-    throw new RuntimeException('Expected invented upstream property to fail.');
-} catch (InvalidArgumentException $exception) {
-    assert(str_contains($exception->getMessage(), 'read-only'));
+// A kit's element takes the attributes the kit ships, listed in the lock or not (owner decision 2026-12-07): a new
+// attribute of the next kit version needs no Larena edit. Only names that cannot be a plain attribute are refused.
+assert($registry->get('sf-view-table')['package'] === 'pro' && $registry->get('sf-admin-menu')['package'] === 'admin');
+assert(!in_array('read-only', $registry->get('sf-view-table')['attributes'], true));
+$registry->assertPropsAllowed('sf-view-table', ['read-only' => 'true', 'row-density' => '2', 'sticky' => true, 'cap' => 10]);
+$registry->assertPropsAllowed('sf-admin-menu', ['collapsed' => true]);
+foreach ([
+    ['sf-view-table', 'onclick', 'unsafe'], ['sf-admin-menu', 'onload', 'unsafe'], ['sf-view', 'data-larena-smart-runtime', 'x'],
+    ['sf-view', 'style', 'color:red'], ['sf-view', 'slot', 'toolbar'], ['sf-view', 'Read-Only', 'x'], ['sf-view', 'read_only', 'x'],
+    ['sf-view', 'columns', ['a']], ['sf-view-table', 'next-thing', ['k' => 'v']],
+] as [$tag, $name, $value]) {
+    $refused = null;
+    try {
+        $registry->assertPropsAllowed($tag, [$name => $value]);
+    } catch (InvalidArgumentException $exception) {
+        $refused = $exception->getMessage();
+    }
+    assert($refused === 'ui_smart_prop_unknown:' . $tag . ':' . $name, $tag . ' ' . $name);
 }
+// A free Framework component keeps its settings list from the pinned release.
+$refused = null;
+try {
+    $registry->assertPropsAllowed('sf-button', ['read-only' => 'true']);
+} catch (InvalidArgumentException $exception) {
+    $refused = $exception->getMessage();
+}
+assert($refused === 'ui_smart_prop_unknown:sf-button:read-only');
+assert(str_contains(\Larena\Ui\Smart::render('sf-view-table', ['aria-label' => 'Pages', 'row-density' => '2'], $registry)->html, ' row-density="2"'));
 $registry->assertPropsAllowed('sf-modal', ['id' => 'dialog', 'heading' => 'Dialog', 'overlay' => true]);
 $registry->assertPropsAllowed('sf-dropdown', ['name' => 'locale', 'options' => [['text' => 'English', 'value' => 'en']]]);
 $registry->assertPropsAllowed('sf-checkbox', ['name' => 'is_active', 'label' => 'Active', 'checked' => true]);
