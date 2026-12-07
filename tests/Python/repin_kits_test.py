@@ -296,6 +296,24 @@ class RepinKitsTest(unittest.TestCase):
         self.assertIn(sha(f.lock.read_bytes()), manifest.read_text())
         self.assertEqual(f.run("check", "--admin", str(admin)).returncode, 0)
 
+    def test_a_set_element_using_its_own_set_requires_it(self):
+        f = self.fixture
+        view = f.kit("view", "c" * 40, f.release, {
+            "set.json": json.dumps({"id": "view", "components": [{"element": "sf-view-table", "folder": "view-table"},
+                                                                 {"element": "sf-view-card", "folder": "view-card"}]}),
+            "smart/view-table/js/view-table.js": "window.sfViewTable=1;\n",
+            "smart/view-table/smart.manifest.json": json.dumps({"custom_element": "sf-view-table",
+                                                               "composition": {"uses": ["smart.view-card", "smart.button"]}}),
+            "smart/view-card/js/view-card.js": "window.sfViewCard=1;\n",
+            "smart/view-card/smart.manifest.json": json.dumps({"custom_element": "sf-view-card"}),
+        })
+        result = f.write(kits=["--kit", str(f.pro), "--kit", str(f.admin), "--kit", str(view)])
+        self.assertEqual(result.returncode, 0, result.stderr)
+        lock = json.loads(f.lock.read_text())
+        self.assertEqual(lock["components"]["sf-view-table"]["requires"], ["sf-view-card", "sf-button"])
+        # A release without the built smart-base keeps the plain one.
+        self.assertEqual(lock["boot"]["smart_base"], "ui/distr/core/js/smart-base.js")
+
     def test_bad_input_is_refused_with_a_reason(self):
         f = self.fixture
         self.assertIn("at least one --kit", f.run("check", kits=[]).stderr)

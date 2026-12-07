@@ -43,7 +43,9 @@ No path to a personal folder is built in; nothing secret is read or printed.
   `framework_registry`, `boot` and `components`. Components come from the pinned bytes: a set's elements from its
   `set.json` and each element's `smart.manifest.json` (files, `requires` from `composition.uses`, list/object inputs as
   `island`), a free component from the release (its current folder, built files and `component.json` settings), and a
-  kit with no passport (pro) keeps its components by folder. Composing the same inputs again gives the same bytes.
+  kit with no passport (pro) keeps its components by folder. An element may use another element of its own set
+  (sf-view uses sf-view-table): it is named in `requires` whatever the order of set.json. `boot.smart_base` is the
+  built `smart-base.min.js` when the release ships it. Composing the same inputs again gives the same bytes.
   A kit element's `attributes` in the lock are a record of what the kit declared, not a gate: rendering takes any
   plain attribute the kit ships (`SourceBackedComponentRegistry::assertPropsAllowed`), so a kit version that adds or
   renames one needs no Larena edit. Free Framework components keep their settings list from the release.

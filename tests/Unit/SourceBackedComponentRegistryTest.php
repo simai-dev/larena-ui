@@ -9,15 +9,15 @@ use Larena\Ui\Frontend\SourceBackedComponentRegistry;
 
 $lock = FrontendRuntimeLock::bundled();
 assert($lock->tag() === null);
-assert($lock->pairId() === 'ui-23a7f858ed53-pro-cfaab360bb39-chart-105ea59b8819-admin-25245d70cde8-editor-bf638d73f3ea');
+assert($lock->pairId() === 'ui-1528362d8563-chart-105ea59b8819-admin-5e9efe2d552a-editor-bf638d73f3ea-view-ace1f218e26f');
 assert(str_starts_with($lock->pairId(), 'ui-'));
-assert($lock->toArray()['ui']['commit'] === '23a7f858ed53bfdbf42a7a187dc97ccd15d61de0');
-assert($lock->package('pro')['commit'] === 'cfaab360bb397013e3eadec139b60b9d9b9f14e4');
+assert($lock->toArray()['ui']['commit'] === '1528362d85637398ff09ec12aa8e000f901d8bdc');
+assert($lock->package('view')['commit'] === 'ace1f218e26f5aaa1b68f7e5e6c762bbbcc7ff89');
 
 $registry = SourceBackedComponentRegistry::bundled();
 assert($registry->get('sf-button')['source'] === 'ui/distr/smart/button');
-assert($registry->get('sf-view-table')['source'] === 'pro/smart/view-table');
-assert($registry->get('sf-view')['source'] === 'pro/smart/view');
+assert($registry->get('sf-view-table')['source'] === 'view/smart/view-table');
+assert($registry->get('sf-view')['source'] === 'view/smart/view');
 assert($registry->get('sf-badge')['source'] === 'ui/distr/smart/badge');
 assert($registry->get('sf-alert')['source'] === 'ui/distr/smart/alert');
 assert($registry->get('sf-pagination')['source'] === 'ui/distr/smart/pagination');
@@ -36,7 +36,7 @@ $registry->assertPropsAllowed('sf-input', ['label' => 'Title', 'required' => tru
 $registry->assertPropsAllowed('sf-view-table', ['selectable' => false, 'settings' => false, 'actions' => false]);
 // A kit's element takes the attributes the kit ships, listed in the lock or not (owner decision 2026-12-07): a new
 // attribute of the next kit version needs no Larena edit. Only names that cannot be a plain attribute are refused.
-assert($registry->get('sf-view-table')['package'] === 'pro' && $registry->get('sf-admin-menu')['package'] === 'admin');
+assert($registry->get('sf-view-table')['package'] === 'view' && $registry->get('sf-admin-menu')['package'] === 'admin');
 assert(!in_array('read-only', $registry->get('sf-view-table')['attributes'], true));
 $registry->assertPropsAllowed('sf-view-table', ['read-only' => 'true', 'row-density' => '2', 'sticky' => true, 'cap' => 10]);
 $registry->assertPropsAllowed('sf-admin-menu', ['collapsed' => true]);

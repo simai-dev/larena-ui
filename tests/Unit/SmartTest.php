@@ -23,7 +23,8 @@ assert(str_contains($table->html, 'settings="false"'));
 assert(str_contains($table->html, 'actions="false"'));
 assert(str_contains($table->html, 'type="application/json"'));
 assert(str_contains($table->html, 'larena-smart-hydration'));
-assert(count($table->assetRequirements) === 9);
+// The table brings what the View set says it uses (set.json, smart.manifest.json composition.uses).
+assert(count($table->assetRequirements) === 67);
 assert(in_array('simai.framework.sf_button_icon.js', array_map(
     static fn ($requirement): string => $requirement->assetKey, $table->assetRequirements,
 ), true));

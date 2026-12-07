@@ -184,6 +184,26 @@
       "critical": true
     },
     {
+      "key": "simai.framework.sf_avatar.css",
+      "kind": "css",
+      "critical": true
+    },
+    {
+      "key": "simai.framework.sf_avatar.js",
+      "kind": "javascript",
+      "critical": true
+    },
+    {
+      "key": "simai.framework.sf_badge.js",
+      "kind": "javascript",
+      "critical": true
+    },
+    {
+      "key": "simai.framework.sf_button.js",
+      "kind": "javascript",
+      "critical": true
+    },
+    {
       "key": "simai.framework.sf_icon.js",
       "kind": "javascript",
       "critical": true
@@ -195,6 +215,276 @@
     },
     {
       "key": "simai.framework.sf_button_icon.js",
+      "kind": "javascript",
+      "critical": true
+    },
+    {
+      "key": "simai.framework.sf_confirm.css",
+      "kind": "css",
+      "critical": true
+    },
+    {
+      "key": "simai.framework.sf_confirm.js",
+      "kind": "javascript",
+      "critical": true
+    },
+    {
+      "key": "simai.framework.sf_button_copy.css",
+      "kind": "css",
+      "critical": true
+    },
+    {
+      "key": "simai.framework.sf_button_copy.js",
+      "kind": "javascript",
+      "critical": true
+    },
+    {
+      "key": "simai.framework.sf_help_mark.css",
+      "kind": "css",
+      "critical": true
+    },
+    {
+      "key": "simai.framework.sf_help_mark.js",
+      "kind": "javascript",
+      "critical": true
+    },
+    {
+      "key": "simai.framework.sf_list_description.css",
+      "kind": "css",
+      "critical": true
+    },
+    {
+      "key": "simai.framework.sf_list_description.js",
+      "kind": "javascript",
+      "critical": true
+    },
+    {
+      "key": "simai.framework.sf_modal.js",
+      "kind": "javascript",
+      "critical": true
+    },
+    {
+      "key": "simai.framework.sf_progress_bar.css",
+      "kind": "css",
+      "critical": true
+    },
+    {
+      "key": "simai.framework.sf_progress_bar.js",
+      "kind": "javascript",
+      "critical": true
+    },
+    {
+      "key": "simai.framework.sf_bulk_actions.css",
+      "kind": "css",
+      "critical": true
+    },
+    {
+      "key": "simai.framework.sf_bulk_actions.js",
+      "kind": "javascript",
+      "critical": true
+    },
+    {
+      "key": "simai.framework.sf_checkbox.css",
+      "kind": "css",
+      "critical": true
+    },
+    {
+      "key": "simai.framework.sf_checkbox.js",
+      "kind": "javascript",
+      "critical": true
+    },
+    {
+      "key": "simai.framework.sf_dropdown.css",
+      "kind": "css",
+      "critical": true
+    },
+    {
+      "key": "simai.framework.sf_dropdown.js",
+      "kind": "javascript",
+      "critical": true
+    },
+    {
+      "key": "simai.framework.sf_empty_state.css",
+      "kind": "css",
+      "critical": true
+    },
+    {
+      "key": "simai.framework.sf_empty_state.js",
+      "kind": "javascript",
+      "critical": true
+    },
+    {
+      "key": "simai.framework.sf_button_close.css",
+      "kind": "css",
+      "critical": true
+    },
+    {
+      "key": "simai.framework.sf_button_close.js",
+      "kind": "javascript",
+      "critical": true
+    },
+    {
+      "key": "simai.framework.sf_gallery.css",
+      "kind": "css",
+      "critical": true
+    },
+    {
+      "key": "simai.framework.sf_gallery.js",
+      "kind": "javascript",
+      "critical": true
+    },
+    {
+      "key": "simai.framework.sf_file_preview.js",
+      "kind": "javascript",
+      "critical": true
+    },
+    {
+      "key": "simai.framework.sf_input.css",
+      "kind": "css",
+      "critical": true
+    },
+    {
+      "key": "simai.framework.sf_input.js",
+      "kind": "javascript",
+      "critical": true
+    },
+    {
+      "key": "simai.framework.sf_segmented.js",
+      "kind": "javascript",
+      "critical": true
+    },
+    {
+      "key": "simai.framework.sf_input_color.css",
+      "kind": "css",
+      "critical": true
+    },
+    {
+      "key": "simai.framework.sf_input_color.js",
+      "kind": "javascript",
+      "critical": true
+    },
+    {
+      "key": "simai.framework.sf_input_country.js",
+      "kind": "javascript",
+      "critical": true
+    },
+    {
+      "key": "simai.framework.sf_drawer.css",
+      "kind": "css",
+      "critical": true
+    },
+    {
+      "key": "simai.framework.sf_drawer.js",
+      "kind": "javascript",
+      "critical": true
+    },
+    {
+      "key": "simai.framework.sf_input_date.js",
+      "kind": "javascript",
+      "critical": true
+    },
+    {
+      "key": "simai.framework.sf_list_item.js",
+      "kind": "javascript",
+      "critical": true
+    },
+    {
+      "key": "simai.framework.sf_sortable.css",
+      "kind": "css",
+      "critical": true
+    },
+    {
+      "key": "simai.framework.sf_sortable.js",
+      "kind": "javascript",
+      "critical": true
+    },
+    {
+      "key": "simai.framework.sf_tabs.js",
+      "kind": "javascript",
+      "critical": true
+    },
+    {
+      "key": "simai.framework.sf_menu_context.js",
+      "kind": "javascript",
+      "critical": true
+    },
+    {
+      "key": "simai.framework.sf_pagination.js",
+      "kind": "javascript",
+      "critical": true
+    },
+    {
+      "key": "simai.framework.sf_radio.css",
+      "kind": "css",
+      "critical": true
+    },
+    {
+      "key": "simai.framework.sf_radio.js",
+      "kind": "javascript",
+      "critical": true
+    },
+    {
+      "key": "simai.framework.sf_reference_link.js",
+      "kind": "javascript",
+      "critical": true
+    },
+    {
+      "key": "simai.framework.sf_resizer.css",
+      "kind": "css",
+      "critical": true
+    },
+    {
+      "key": "simai.framework.sf_resizer.js",
+      "kind": "javascript",
+      "critical": true
+    },
+    {
+      "key": "simai.framework.sf_switch.css",
+      "kind": "css",
+      "critical": true
+    },
+    {
+      "key": "simai.framework.sf_switch.js",
+      "kind": "javascript",
+      "critical": true
+    },
+    {
+      "key": "simai.framework.sf_settings.css",
+      "kind": "css",
+      "critical": true
+    },
+    {
+      "key": "simai.framework.sf_settings.js",
+      "kind": "javascript",
+      "critical": true
+    },
+    {
+      "key": "simai.framework.sf_slider_range.js",
+      "kind": "javascript",
+      "critical": true
+    },
+    {
+      "key": "simai.framework.sf_spinner.css",
+      "kind": "css",
+      "critical": true
+    },
+    {
+      "key": "simai.framework.sf_spinner.js",
+      "kind": "javascript",
+      "critical": true
+    },
+    {
+      "key": "simai.framework.sf_tag.css",
+      "kind": "css",
+      "critical": true
+    },
+    {
+      "key": "simai.framework.sf_tag.js",
+      "kind": "javascript",
+      "critical": true
+    },
+    {
+      "key": "simai.framework.sf_view_common.js",
       "kind": "javascript",
       "critical": true
     },

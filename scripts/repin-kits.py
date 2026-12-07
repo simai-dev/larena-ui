@@ -343,6 +343,7 @@ def compose_components(old_components: dict, release: Release, kits: dict[str, K
             continue
         if kit.passport.get("id") != name:
             raise Refused(f"kit {name}: set.json names the set {kit.passport.get('id')!r}")
+        own_tags = {item["element"] for item in kit.passport["components"]}
         for item in kit.passport["components"]:
             tag, folder = item["element"], item["folder"]
             manifest = kit.manifest(folder)
@@ -354,6 +355,10 @@ def compose_components(old_components: dict, release: Release, kits: dict[str, K
             for used in manifest.get("composition", {}).get("uses", []):
                 kind, _, used_name = used.partition(".")
                 if kind != "smart":
+                    continue
+                # An element of the same set (sf-view uses sf-view-table): it is composed with the set, in any order.
+                if f"sf-{used_name}" in own_tags:
+                    requires.append(f"sf-{used_name}")
                     continue
                 # A set's shared core (chart-core): its own bundle with no element, loaded once before the set's components.
                 if f"sf-{used_name}" not in components and kit.has(f"smart/{used_name}/js/{used_name}.js") \
@@ -396,6 +401,8 @@ def compose(arguments: argparse.Namespace, old: dict, kits: dict[str, Kit], rele
     if (json.loads(registry_bytes).get("compatibility") or {}).get("id") != release.id:
         raise Refused(f"the registry at {registry_revision[:12]} is not bound to {release.id}")
     registry_sha = sha256(registry_bytes)
+    # The loader takes the built smart-base.min.js itself (Framework, 2026-12-07); a release without it keeps the plain one.
+    smart_base = "ui/distr/core/js/smart-base.min.js" if release.exists("distr/core/js/smart-base.min.js") else "ui/distr/core/js/smart-base.js"
     files, _ = packager.tree_receipt(repository, registry_revision, "contracts/generated")
     packages = {}
     for name in order:
@@ -422,7 +429,7 @@ def compose(arguments: argparse.Namespace, old: dict, kits: dict[str, Kit], rele
                                      "file_sha256": sha256(documentation_bytes)},
         },
         "boot": {"css": "ui/distr/core/css/core.min.css", "javascript": "ui/distr/core/js/core.min.js",
-                 "smart_base": "ui/distr/core/js/smart-base.js", "ui_base": "ui/distr/", "smart_base_path": "ui/distr/smart/"},
+                 "smart_base": smart_base, "ui_base": "ui/distr/", "smart_base_path": "ui/distr/smart/"},
         "components": compose_components(old.get("components") or {}, release, kits, set(arguments.drop or [])),
     }
     accept(kits, packages, lock, repository, arguments.ui_builder)
