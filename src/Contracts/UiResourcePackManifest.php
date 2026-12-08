@@ -320,15 +320,9 @@ final readonly class UiResourcePackManifest
 
     public static function adminFrontendCarrierAssetGraph(): UiAssetGraph
     {
-        $requirements = [];
-        $explain = [];
-
-        foreach (self::ADMIN_FRONTEND_CARRIER_ASSET_REQUIREMENTS as $componentKey => $asset) {
-            $requirements[] = new UiAssetRequirement($asset['asset_key'], $asset['kind'], true);
-            $explain[] = 'admin-carrier:' . $componentKey;
-        }
-
-        return new UiAssetGraph($requirements, $explain);
+        // The admin carries no component of its own since the Framework sets ship as they are
+        // (ADMIN_FRONTEND_CARRIER_ASSET_REQUIREMENTS is empty): nothing to require.
+        return new UiAssetGraph([], []);
     }
 
     public static function adminFrontendReadOnlyRouteAssetGraph(): UiAssetGraph
@@ -384,23 +378,8 @@ final readonly class UiResourcePackManifest
      */
     public static function adminFrontendPackageOwnedCarrierPublicationAssets(): array
     {
-        $assets = [];
-
-        foreach (self::ADMIN_FRONTEND_PACKAGE_OWNED_CARRIERS as $carrierKey => $carrier) {
-            $asset = self::ADMIN_FRONTEND_CARRIER_ASSET_REQUIREMENTS[$carrierKey];
-
-            $assets[] = [
-                'carrier_key' => $carrierKey,
-                'asset_key' => $asset['asset_key'],
-                'kind' => $asset['kind']->value,
-                'custom_element' => $carrier['custom_element'],
-                'resource_path' => $carrier['resource_path'],
-                'source_backed_status' => $carrier['source_backed_status'],
-                'final_path_owned_by_core_assets' => true,
-            ];
-        }
-
-        return $assets;
+        // No package-owned carrier is left (ADMIN_FRONTEND_PACKAGE_OWNED_CARRIERS is empty).
+        return [];
     }
 
     /**

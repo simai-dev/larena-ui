@@ -6,7 +6,7 @@ import fs from 'node:fs';
 const source = fs.readFileSync(new URL('../../resources/js/sf-runtime-bridge.js', import.meta.url), 'utf8');
 const tick = () => new Promise(resolve => setImmediate(resolve));
 
-async function harness(data, {bulkAll = false, storageWorkbench = false, openViewInQuery = false, island = null, early = null} = {}) {
+async function harness(data, {bulkAll = false, storageWorkbench = false, openViewInQuery = false, island = null, early = null, panel = null} = {}) {
     const calls = [];
     const surface = {hidden: true};
     const legacy = {open: true};
@@ -50,9 +50,14 @@ async function harness(data, {bulkAll = false, storageWorkbench = false, openVie
     const location = new URL('http://localhost/admin/cms');
     location.assign = (href) => assigned.push(String(href));
     const confirmed = [];
+    const timers = [];
+    const warnings = [];
     const window = {location, dispatchEvent() {}, confirm: (message) => { confirmed.push(message); return true; },
+        setTimeout: (run, wait) => { timers.push({run, wait, cleared: false}); return timers.length; },
+        clearTimeout: (id) => { if (timers[id - 1]) timers[id - 1].cleared = true; },
+        ...(panel ? {LarenaRecordPanel: panel} : {}),
         ...(early ? {SF: {EarlyPort: early}} : {})};
-    const context = {document, window, URL, JSON, Object, AbortController,
+    const context = {document, window, URL, JSON, Object, AbortController, console: {warn: (text) => warnings.push(String(text))},
         customElements: {whenDefined: async () => {}},
         MutationObserver: class { observe() {} disconnect() {} },
         CustomEvent: class { constructor(type) { this.type = type; } },
@@ -60,7 +65,7 @@ async function harness(data, {bulkAll = false, storageWorkbench = false, openVie
             typeof data === 'function' ? data(calls.length) : data}; }};
     vm.runInNewContext(source, context);
     await tick();
-    return {view, table, pagination, records, calls, surface, legacy, badge, badgeText, heading, assigned, confirmed};
+    return {view, table, pagination, records, calls, surface, legacy, badge, badgeText, heading, assigned, confirmed, timers, warnings, location};
 }
 
 test('composite consumes only owner-projected cells and scoped port answers', async () => {
@@ -336,4 +341,41 @@ test('a record carries the address of its card only when it offers «view», and
         {id: 'record-1', revision: 3, actions: ['record.view'], display_values: {owner: 'Alice'}}]}}, {storageWorkbench: true});
     const shown = await workbench.view.port.raise('query.change', {sequence: 1, query: workbench.view.query}, {});
     assert.equal(Object.hasOwn(shown.data.records[0], 'href'), false, 'the workbench offers no row actions, so no address');
+});
+
+test('a record asked to open is never left unopened without a word: its address is followed', async () => {
+    const address = 'http://localhost/admin/cms?record_id=record-1&record_mode=view';
+    // The port refuses: the page follows the record's address at once and says why.
+    const refused = await harness({answer: 'refused', reason: 'operation-denied'});
+    const answer = await refused.view.port.raise('record.open', {action_id: 'view', record_ids: ['record-1']}, {});
+    assert.equal(answer.answer, 'refused');
+    assert.deepEqual(refused.assigned, ['/admin/cms?record_id=record-1&record_mode=view']);
+    assert.match(refused.warnings[0], /record-1 did not open here \(the port answered refused operation-denied\)/u);
+    // The port does not answer at all (the request fails).
+    const broken = await harness(() => { throw new Error('network'); });
+    assert.equal((await broken.view.port.raise('record.open', {action_id: 'view', record_ids: ['record-1']}, {})).answer, 'unavailable');
+    assert.deepEqual(broken.assigned, ['/admin/cms?record_id=record-1&record_mode=view']);
+    // The port answers, the panel takes the record and never shows it: the wait ends in the address.
+    const opened = [];
+    const silent = await harness({answer: 'applied'}, {panel: {open: (href) => { opened.push(href); return true; }}});
+    await silent.view.port.raise('record.open', {action_id: 'view', record_ids: ['record-1']}, {});
+    assert.deepEqual(opened, [address + '#admin-record-view']);
+    assert.deepEqual(silent.assigned, []);
+    assert.equal(silent.timers.length, 1);
+    assert.equal(silent.timers[0].wait, 8000);
+    silent.timers[0].run();
+    assert.deepEqual(silent.assigned, ['/admin/cms?record_id=record-1&record_mode=view']);
+    assert.match(silent.warnings[0], /no record in 8000 ms/u);
+    // The panel showed the record (the address carries it): the wait ends in nothing.
+    const shown = await harness({answer: 'applied'}, {panel: {open: () => true}});
+    await shown.view.port.raise('record.open', {action_id: 'view', record_ids: ['record-1']}, {});
+    shown.location.search = '?record_id=record-1&record_mode=view';
+    shown.timers[0].run();
+    assert.deepEqual(shown.assigned, []);
+    assert.deepEqual(shown.warnings, []);
+    // A selection of several records and other intents are not watched.
+    const other = await harness({answer: 'refused', reason: 'x'});
+    await other.view.port.raise('record.mutate', {action_id: 'edit', record_ids: ['record-1']}, {});
+    assert.deepEqual(other.assigned, []);
+    assert.equal(other.timers.length, 0);
 });
