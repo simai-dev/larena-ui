@@ -702,6 +702,26 @@
       if (window.LarenaRecordPanel && window.LarenaRecordPanel.open(url.href)) return;
       window.location.assign(url.href);
     };
+    // A record a person asked to open is never left unopened without a word: when the port refuses, does not answer,
+    // or the panel does not show the record in time, the page follows the record's own address (the one its title
+    // link carries) and says why in the console. Release check 1.7.63: a visible title link did nothing.
+    var RECORD_OPEN_WAIT = 8000;
+    var openWatch = null;
+    var followRecordAddress = function (id, why) {
+      if (openWatch) { window.clearTimeout?.(openWatch.timer); openWatch = null; }
+      if (new URL(window.location.href).searchParams.get('record_id') === id) return;
+      if (typeof console !== 'undefined') console.warn('larena: record ' + id + ' did not open here (' + why + '); following its address');
+      window.location.assign(recordAddress(id));
+    };
+    var watchRecordOpen = function (id) {
+      if (openWatch) window.clearTimeout?.(openWatch.timer);
+      var watch = {id: id, timer: null};
+      openWatch = watch;
+      if (typeof window.setTimeout !== 'function') return;
+      watch.timer = window.setTimeout(function () {
+        if (openWatch === watch) followRecordAddress(id, 'no record in ' + RECORD_OPEN_WAIT + ' ms');
+      }, RECORD_OPEN_WAIT);
+    };
     var permissions = parse(records.dataset.larenaPortCapabilities || '[]', []);
     var shownRecords = [];
     // The query of the shown rows; "Show more" appends the next pages of the same query.
@@ -773,6 +793,10 @@
           return {answer: 'refused', reason: 'cancelled'};
         }
       }
+      // One record asked to open (its title, a double click, «view» of its menu): watched until it is on screen.
+      var openedId = intent === 'record.open' && Array.isArray(payload?.record_ids) && payload.record_ids.length === 1
+        && typeof payload.record_ids[0] === 'string' && payload.record_ids[0] !== '' ? payload.record_ids[0] : null;
+      if (openedId) watchRecordOpen(openedId);
       var sent = {...payload};
       if (intent === 'view.save') {
         sent = {key: payload?.key, query: payload?.query || {}};
@@ -826,6 +850,9 @@
           view.query = opened;
         }
         if (answer.answer === 'applied' && intent === 'record.open') navigateRecord(payload.record_ids[0], 'view');
+        else if (openedId && openWatch?.id === openedId) {
+          followRecordAddress(openedId, 'the port answered ' + answer.answer + (answer.reason ? ' ' + answer.reason : ''));
+        }
         if (answer.answer === 'applied' && intent === 'record.mutate' && payload.action_id === 'edit') {
           navigateRecord(payload.record_ids[0], 'edit');
         }
@@ -846,6 +873,7 @@
         return answer;
       } catch (error) {
         if (options?.signal?.aborted) throw error;
+        if (openedId && openWatch?.id === openedId) followRecordAddress(openedId, 'the port did not answer: ' + (error?.message || 'port_unavailable'));
         return {answer: 'unavailable', reason: error?.message || 'port_unavailable'};
       }
     }});
