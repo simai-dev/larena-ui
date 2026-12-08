@@ -655,6 +655,12 @@
       // The badge renders its own text from the attribute; writing into its markup breaks its renderer.
       badge.setAttribute('text', count);
     };
+    var recordAddress = function (id) {
+      var url = new URL(window.location.href);
+      url.searchParams.set('record_id', id);
+      url.searchParams.set('record_mode', 'view');
+      return url.pathname + url.search;
+    };
     var projectRecord = function (record, keys) {
       // The host supplies Property/owner-projected display cells. Raw reference IDs
       // in record.values are never placed into the table DOM.
@@ -664,6 +670,9 @@
       var row = {id: record.id, revision: record.revision,
         actions: storageWorkbench ? [] : (record.actions || []).map(function (action) { return actions[action]; }).filter(Boolean)};
       keys.forEach(function (key) { row[key] = record.display_values[key] ?? null; });
+      // The record's own address, the one «view» opens here (navigateRecord) and «Copy link» copies from the open
+      // card: the view draws the title cell of such a record as a real link; a plain click still opens the card here.
+      if (row.actions.includes('view') && typeof record.id === 'string' && record.id !== '') row.href = recordAddress(record.id);
       return row;
     };
     var project = function (data) {

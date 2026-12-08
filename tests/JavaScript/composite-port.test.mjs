@@ -77,8 +77,9 @@ test('composite consumes only owner-projected cells and scoped port answers', as
     assert.equal(h.table.fields[0].key, 'owner');
     const answer = await h.view.port.raise('query.change', {sequence: 1, query: h.view.query}, {});
     assert.equal(answer.answer, 'applied');
+    // A record that offers «view» carries the address of its card, so the view draws its title as a real link.
     assert.deepEqual(JSON.parse(JSON.stringify(answer.data.records)), [{id: 'record-1', revision: 3,
-        actions: ['view'], owner: 'Alice'}]);
+        actions: ['view'], owner: 'Alice', href: '/admin/cms?record_id=record-1&record_mode=view'}]);
     assert.ok(!JSON.stringify(answer.data.records).includes('user:secret'));
     assert.equal(h.badge.attributes.text, '1');
     assert.equal(h.badge.attributes['aria-label'], 'Элементы: 1');
@@ -320,4 +321,19 @@ test('without SF.EarlyPort the first query asks the port as always', async () =>
     const h = await harness({answer: 'applied', sequence: 1, data: earlyAnswer.data}, {island: declared('workbench.demo_solutions')});
     await h.view.port.raise('query.change', {sequence: 1, query: h.view.query, reason: 'host-connected'}, {});
     assert.equal(h.calls.length, 1);
+});
+
+test('a record carries the address of its card only when it offers «view», and the page keeps its own query', async () => {
+    const h = await harness({answer: 'applied', sequence: 1, data: {columns: [{key: 'owner', role: 'title'}], total: 2, records: [
+        {id: 'record 1&x', revision: 3, actions: ['record.view', 'record.edit'], display_values: {owner: 'Alice'}},
+        {id: 'record-2', revision: 1, actions: ['record.edit'], display_values: {owner: 'Bob'}},
+    ]}});
+    const answer = await h.view.port.raise('query.change', {sequence: 1, query: h.view.query}, {});
+    assert.equal(answer.data.columns[0].role, 'title', 'the title column reaches the view as the port named it');
+    assert.equal(answer.data.records[0].href, '/admin/cms?record_id=record+1%26x&record_mode=view');
+    assert.equal(Object.hasOwn(answer.data.records[1], 'href'), false, 'no «view», no address');
+    const workbench = await harness({answer: 'applied', sequence: 1, data: {columns: [{key: 'owner'}], total: 1, records: [
+        {id: 'record-1', revision: 3, actions: ['record.view'], display_values: {owner: 'Alice'}}]}}, {storageWorkbench: true});
+    const shown = await workbench.view.port.raise('query.change', {sequence: 1, query: workbench.view.query}, {});
+    assert.equal(Object.hasOwn(shown.data.records[0], 'href'), false, 'the workbench offers no row actions, so no address');
 });
