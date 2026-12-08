@@ -296,7 +296,7 @@ class RepinKitsTest(unittest.TestCase):
         self.assertIn(sha(f.lock.read_bytes()), manifest.read_text())
         self.assertEqual(f.run("check", "--admin", str(admin)).returncode, 0)
 
-    def test_a_set_element_using_its_own_set_requires_it(self):
+    def test_a_set_element_using_its_own_set_requires_it_and_page_sets_reach_boot(self):
         f = self.fixture
         view = f.kit("view", "c" * 40, f.release, {
             "set.json": json.dumps({"id": "view", "components": [{"element": "sf-view-table", "folder": "view-table"},
@@ -307,12 +307,22 @@ class RepinKitsTest(unittest.TestCase):
             "smart/view-card/js/view-card.js": "window.sfViewCard=1;\n",
             "smart/view-card/smart.manifest.json": json.dumps({"custom_element": "sf-view-card"}),
         })
-        result = f.write(kits=["--kit", str(f.pro), "--kit", str(f.admin), "--kit", str(view)])
+        kits = ["--kit", str(f.pro), "--kit", str(f.admin), "--kit", str(view)]
+        result = f.write("--page-sets", "admin view", kits=kits)
         self.assertEqual(result.returncode, 0, result.stderr)
         lock = json.loads(f.lock.read_text())
         self.assertEqual(lock["components"]["sf-view-table"]["requires"], ["sf-view-card", "sf-button"])
-        # A release without the built smart-base keeps the plain one.
-        self.assertEqual(lock["boot"]["smart_base"], "ui/distr/core/js/smart-base.js")
+        self.assertEqual(lock["boot"]["sets"], ["admin", "view"])
+        self.assertNotIn("size", lock["components"]["sf-view-table"]["attributes"])
+        # The next write keeps the page sets from the lock; check refuses to be told them.
+        self.assertEqual(f.write(kits=kits).returncode, 0)
+        self.assertEqual(json.loads(f.lock.read_text())["boot"]["sets"], ["admin", "view"])
+        told = f.run("check", "--page-sets", "view", kits=kits)
+        self.assertEqual(told.returncode, 1)
+        self.assertIn("check reads the release", told.stderr)
+        refused = f.write("--page-sets", "pro", kits=kits)
+        self.assertEqual(refused.returncode, 1)
+        self.assertIn("page set 'pro' is not a given kit with a set passport", refused.stderr)
 
     def test_bad_input_is_refused_with_a_reason(self):
         f = self.fixture

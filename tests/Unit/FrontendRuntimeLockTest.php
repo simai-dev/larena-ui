@@ -48,7 +48,8 @@ assert($lock->bundleId() === 'ui-1528362d8563-chart-105ea59b8819-admin-5e9efe2d5
 assert($lock->uiBase() === 'ui/distr/' && $lock->smartBase() === 'ui/distr/smart/');
 assert($lock->packageBases() === ['chart' => 'chart/smart/', 'admin' => 'admin/smart/', 'editor' => 'editor/smart/', 'view' => 'view/smart/']);
 assert($lock->bootPackagesScript('/b/') === '{chart:{base:"\/b\/chart\/smart\/"},admin:{base:"\/b\/admin\/smart\/"},editor:{base:"\/b\/editor\/smart\/"},view:{base:"\/b\/view\/smart\/"}}');
-// The loader takes smart-base.min.js.
+// An admin page names the Admin and View sets on the core script (data-sf-sets); the loader takes smart-base.min.js.
+assert($lock->pageSets() === 'admin view');
 assert($lock->toArray()['boot']['smart_base'] === 'ui/distr/core/js/smart-base.min.js');
 assert($lock->publicationProfile() === 'exact-git-tree-v2');
 $registry = $lock->frameworkRegistry();
@@ -209,6 +210,11 @@ foreach ([
     // The former top-level larena slot next to packages is refused: a lock names its packages once.
     static function (array &$data): void { $data['larena'] = $data['packages']['view']; },
     static function (array &$data): void { $data['boot']['larena_base'] = 'larena/smart/'; },
+    // The page sets are pinned packages, each named once.
+    static function (array &$data): void { $data['boot']['sets'] = ['admin', 'pro']; },
+    static function (array &$data): void { $data['boot']['sets'] = ['view', 'view']; },
+    static function (array &$data): void { $data['boot']['sets'] = []; },
+    static function (array &$data): void { $data['boot']['sets'] = 'admin view'; },
     // A package built over another free release is refused: the two are always pinned together.
     // Built over another pair with neither a pair receipt nor a pair range.
     static function (array &$data): void { $data['packages']['view']['requires_framework'] = 'ui-000000000000'; unset($data['packages']['view']['pair_range']); },
@@ -424,6 +430,7 @@ $asLarena = static function (array $current): array {
                 'css' => $component['css'] === null ? null : 'larena/' . substr($component['css'], 5)];
         }
     }
+    unset($current['boot']['sets']);
     $current['pair_id'] = FrontendRuntimeLock::composePairId($current['ui']['commit'], ['larena' => $package['commit']]);
     $current['bundle_id'] = FrontendRuntimeLock::composeBundleId($current['pair_id'], $current['framework_registry']['file_sha256'], $current['publication_profile']);
 
@@ -483,6 +490,7 @@ $two = FrontendRuntimeLock::fromArray($twoPackages($proOnly, $second));
 // The lock's view alone: neither chart nor the Admin set, nor their tags.
 $proAlone = $proOnly;
 unset($proAlone['packages']['admin']);
+$proAlone['boot']['sets'] = ['view'];
 $proAlone['components'] = array_filter($proAlone['components'], static fn (array $component): bool => $component['package'] !== 'admin');
 assert($two->pairId() === 'ui-1528362d8563-admin-0123456789ab-view-ace1f218e26f');
 assert($two->bundleId() === 'ui-1528362d8563-admin-0123456789ab-view-ace1f218e26f-registry-398cdd47-exact-git-tree-v2');

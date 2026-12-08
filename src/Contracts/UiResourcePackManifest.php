@@ -90,50 +90,50 @@ final readonly class UiResourcePackManifest
         ],
         'form.checkbox' => [
             'custom_element' => 'sf-checkbox',
-            'source_backed_status' => 'larena_owned_fallback_carrier',
-            'source_kind' => 'simai_framework_reference_adapter',
+            'source_backed_status' => 'simai_framework_release_component',
+            'source_kind' => 'simai_framework_release',
             'adapter_required' => true,
             'browser_smoke_ready' => true,
         ],
         'media.avatar' => [
             'custom_element' => 'sf-avatar',
-            'source_backed_status' => 'larena_owned_fallback_carrier',
-            'source_kind' => 'simai_framework_reference_adapter',
+            'source_backed_status' => 'simai_framework_release_component',
+            'source_kind' => 'simai_framework_release',
             'adapter_required' => true,
             'browser_smoke_ready' => true,
         ],
         'navigation.pagination' => [
             'custom_element' => 'sf-pagination',
-            'source_backed_status' => 'larena_owned_fallback_carrier',
-            'source_kind' => 'simai_framework_reference_adapter',
+            'source_backed_status' => 'simai_framework_release_component',
+            'source_kind' => 'simai_framework_release',
             'adapter_required' => true,
             'browser_smoke_ready' => true,
         ],
         'status.progress_scale' => [
             'custom_element' => 'sf-progress-scale',
-            'source_backed_status' => 'larena_owned_fallback_carrier',
-            'source_kind' => 'simai_framework_reference_adapter',
+            'source_backed_status' => 'simai_framework_release_component',
+            'source_kind' => 'simai_framework_release',
             'adapter_required' => true,
             'browser_smoke_ready' => true,
         ],
         'status.tag' => [
             'custom_element' => 'sf-tag',
-            'source_backed_status' => 'larena_owned_fallback_carrier',
-            'source_kind' => 'simai_framework_reference_adapter',
+            'source_backed_status' => 'simai_framework_release_component',
+            'source_kind' => 'simai_framework_release',
             'adapter_required' => true,
             'browser_smoke_ready' => true,
         ],
         'theme.toggle' => [
             'custom_element' => 'sf-switch',
-            'source_backed_status' => 'larena_owned_fallback_carrier',
-            'source_kind' => 'simai_framework_reference_adapter',
+            'source_backed_status' => 'simai_framework_release_component',
+            'source_kind' => 'simai_framework_release',
             'adapter_required' => true,
             'browser_smoke_ready' => true,
         ],
         'toolbar.icon_button' => [
             'custom_element' => 'sf-button-icon',
-            'source_backed_status' => 'larena_owned_fallback_carrier',
-            'source_kind' => 'simai_framework_reference_adapter',
+            'source_backed_status' => 'simai_framework_release_component',
+            'source_kind' => 'simai_framework_release',
             'adapter_required' => true,
             'browser_smoke_ready' => true,
         ],
@@ -155,52 +155,7 @@ final readonly class UiResourcePackManifest
     /**
      * @var array<string, array{asset_key: string, kind: UiAssetKind}>
      */
-    public const ADMIN_FRONTEND_CARRIER_ASSET_REQUIREMENTS = [
-        'admin.menu_item' => [
-            'asset_key' => 'admin.menu_item.smart',
-            'kind' => UiAssetKind::Module,
-        ],
-        'navigation.breadcrumbs' => [
-            'asset_key' => 'navigation.breadcrumbs.component',
-            'kind' => UiAssetKind::Module,
-        ],
-        'data.table' => [
-            'asset_key' => 'data.table.read_only_adapter',
-            'kind' => UiAssetKind::Module,
-        ],
-        'data.tree_item' => [
-            'asset_key' => 'data.tree_item.smart',
-            'kind' => UiAssetKind::Module,
-        ],
-        'form.checkbox' => [
-            'asset_key' => 'form.checkbox.smart',
-            'kind' => UiAssetKind::Module,
-        ],
-        'media.avatar' => [
-            'asset_key' => 'media.avatar.smart',
-            'kind' => UiAssetKind::Module,
-        ],
-        'navigation.pagination' => [
-            'asset_key' => 'navigation.pagination.smart',
-            'kind' => UiAssetKind::Module,
-        ],
-        'status.progress_scale' => [
-            'asset_key' => 'status.progress_scale.smart',
-            'kind' => UiAssetKind::Module,
-        ],
-        'status.tag' => [
-            'asset_key' => 'status.tag.smart',
-            'kind' => UiAssetKind::Module,
-        ],
-        'theme.toggle' => [
-            'asset_key' => 'theme.toggle.smart',
-            'kind' => UiAssetKind::Module,
-        ],
-        'toolbar.icon_button' => [
-            'asset_key' => 'toolbar.icon_button.smart',
-            'kind' => UiAssetKind::Module,
-        ],
-    ];
+    public const ADMIN_FRONTEND_CARRIER_ASSET_REQUIREMENTS = [];
 
     /**
      * Package-owned stylesheet for the read-only admin route smoke shell. This
@@ -252,8 +207,8 @@ final readonly class UiResourcePackManifest
     ];
 
     /**
-     * Minimal Larena-owned fallback modules for custom elements required by the
-     * admin browser smoke. They are package resources, not root app runtime.
+     * Larena-owned fallback modules for custom elements: none. Every element comes from the Framework release or a
+     * pinned set (runtime lock), as the set ships it (owner decision 2026-12-07); larena/ui keeps no stub of its own.
      *
      * @var array<string, array{
      *     custom_element: string,
@@ -262,74 +217,7 @@ final readonly class UiResourcePackManifest
      *     smoke_role: string
      * }>
      */
-    public const ADMIN_FRONTEND_PACKAGE_OWNED_CARRIERS = [
-        'admin.menu_item' => [
-            'custom_element' => 'sf-admin-menu-item',
-            'resource_path' => 'resources/simai/smart/admin-menu-item/admin-menu-item.js',
-            'source_backed_status' => 'larena_owned_fallback_carrier',
-            'smoke_role' => 'read_only_navigation_link',
-        ],
-        'navigation.breadcrumbs' => [
-            'custom_element' => 'sf-breadcrumbs',
-            'resource_path' => 'resources/simai/smart/breadcrumbs/breadcrumbs.js',
-            'source_backed_status' => 'larena_owned_fallback_carrier',
-            'smoke_role' => 'read_only_breadcrumbs',
-        ],
-        'data.table' => [
-            'custom_element' => 'sf-view-table',
-            'resource_path' => 'resources/assets/smart/table/table.js',
-            'source_backed_status' => 'larena_owned_fallback_carrier',
-            'smoke_role' => 'read_only_table',
-        ],
-        'data.tree_item' => [
-            'custom_element' => 'sf-tree-item',
-            'resource_path' => 'resources/simai/smart/tree-item/tree-item.js',
-            'source_backed_status' => 'larena_owned_fallback_carrier',
-            'smoke_role' => 'read_only_tree_item',
-        ],
-        'form.checkbox' => [
-            'custom_element' => 'sf-checkbox',
-            'resource_path' => 'resources/simai/smart/checkbox/checkbox.js',
-            'source_backed_status' => 'larena_owned_fallback_carrier',
-            'smoke_role' => 'read_only_boolean_marker',
-        ],
-        'media.avatar' => [
-            'custom_element' => 'sf-avatar',
-            'resource_path' => 'resources/simai/smart/avatar/avatar.js',
-            'source_backed_status' => 'larena_owned_fallback_carrier',
-            'smoke_role' => 'read_only_identity_marker',
-        ],
-        'navigation.pagination' => [
-            'custom_element' => 'sf-pagination',
-            'resource_path' => 'resources/simai/smart/pagination/pagination.js',
-            'source_backed_status' => 'larena_owned_fallback_carrier',
-            'smoke_role' => 'read_only_pagination_marker',
-        ],
-        'status.progress_scale' => [
-            'custom_element' => 'sf-progress-scale',
-            'resource_path' => 'resources/simai/smart/progress-scale/progress-scale.js',
-            'source_backed_status' => 'larena_owned_fallback_carrier',
-            'smoke_role' => 'read_only_progress_marker',
-        ],
-        'status.tag' => [
-            'custom_element' => 'sf-tag',
-            'resource_path' => 'resources/simai/smart/tag/tag.js',
-            'source_backed_status' => 'larena_owned_fallback_carrier',
-            'smoke_role' => 'read_only_status_marker',
-        ],
-        'theme.toggle' => [
-            'custom_element' => 'sf-switch',
-            'resource_path' => 'resources/simai/smart/toggle/toggle.js',
-            'source_backed_status' => 'larena_owned_fallback_carrier',
-            'smoke_role' => 'read_only_toggle_marker',
-        ],
-        'toolbar.icon_button' => [
-            'custom_element' => 'sf-button-icon',
-            'resource_path' => 'resources/simai/smart/icon-button/icon-button.js',
-            'source_backed_status' => 'larena_owned_fallback_carrier',
-            'smoke_role' => 'read_only_toolbar_action_marker',
-        ],
-    ];
+    public const ADMIN_FRONTEND_PACKAGE_OWNED_CARRIERS = [];
 
     /**
      * @param list<string> $smartComponentRefs
@@ -581,12 +469,6 @@ final readonly class UiResourcePackManifest
             'version' => '0.1.0',
             'context' => 'admin',
             'resources' => [
-                [
-                    'key' => 'data.table.read_only_adapter',
-                    'kind' => 'module',
-                    'path' => self::ADMIN_FRONTEND_PACKAGE_OWNED_CARRIERS['data.table']['resource_path'],
-                    'load' => 'critical',
-                ],
                 [
                     'key' => self::ADMIN_FRONTEND_READ_ONLY_ROUTE_STYLE_ASSET['asset_key'],
                     'kind' => self::ADMIN_FRONTEND_READ_ONLY_ROUTE_STYLE_ASSET['kind']->value,

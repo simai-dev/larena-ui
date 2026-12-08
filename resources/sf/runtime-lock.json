@@ -177,7 +177,11 @@
     "javascript": "ui/distr/core/js/core.min.js",
     "smart_base": "ui/distr/core/js/smart-base.min.js",
     "ui_base": "ui/distr/",
-    "smart_base_path": "ui/distr/smart/"
+    "smart_base_path": "ui/distr/smart/",
+    "sets": [
+      "admin",
+      "view"
+    ]
   },
   "components": {
     "sf-view": {

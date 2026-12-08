@@ -170,6 +170,15 @@ final readonly class FrontendRuntimeLock
         return '{' . implode(',', $entries) . '}';
     }
 
+    /**
+     * The sets an admin page names on the core script, as the attribute value (data-sf-sets="admin view"): the
+     * loader declares them by name, SF_BOOT_CONFIG.packages gives their pinned bases. Empty when the lock names none.
+     */
+    public function pageSets(): string
+    {
+        return implode(' ', array_map('strval', (array) ($this->data['boot']['sets'] ?? [])));
+    }
+
     /** Where the free Framework's Smart tree sits in the published bundle. */
     public function smartBase(): string { return (string) $this->data['boot']['smart_base_path']; }
     /** Where the free Framework's runtime (core, components, utilities) sits in the published bundle. */
@@ -552,6 +561,19 @@ final readonly class FrontendRuntimeLock
                 || !str_ends_with((string) $path, '/')
             ) {
                 throw new RuntimeException('ui_frontend_runtime_boot_path_invalid:' . $field);
+            }
+        }
+
+        // The sets a page names on the core script (data-sf-sets="admin view"): pinned packages, each named once.
+        if (array_key_exists('sets', $boot)) {
+            $sets = $boot['sets'];
+            if (!is_array($sets) || $sets === [] || !array_is_list($sets) || count(array_unique($sets, SORT_REGULAR)) !== count($sets)) {
+                throw new RuntimeException('ui_frontend_runtime_boot_sets_invalid');
+            }
+            foreach ($sets as $set) {
+                if (!is_string($set) || !isset($packageMounts[$set])) {
+                    throw new RuntimeException('ui_frontend_runtime_boot_sets_invalid');
+                }
             }
         }
 

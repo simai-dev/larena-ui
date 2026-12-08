@@ -288,6 +288,7 @@ assert(ComponentPackageRequirements::undeclaredBootPackages($lock, $runtime->boo
 // The cases below read the lock's View set alone (Chart, the Admin set and the Editor set are pinned next to it in the bundled lock).
 $proLock = $lock;
 unset($proLock['packages']['chart'], $proLock['packages']['admin'], $proLock['packages']['editor']);
+$proLock['boot']['sets'] = ['view'];
 $proLock['components'] = array_filter($proLock['components'], static fn (array $component): bool => !in_array($component['package'], ['chart', 'admin', 'editor'], true));
 assert(ComponentPackageRequirements::undeclaredBootPackages($proLock, '{chat:{base:"/b/chat/smart/"}}') === ['view']);
 assert(ComponentPackageRequirements::undeclaredBootPackages($proLock, 'packages: {view: {base: "/b/view/smart/"}}') === []);

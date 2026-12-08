@@ -63,79 +63,38 @@ assert($adminReferenceReadiness['carrier_source_status']['admin.menu_item']['sou
 // sf-admin-menu comes only from the Admin set; larena/ui keeps no fallback carrier, status or asset for it.
 assert(!isset($adminReferenceReadiness['carrier_source_status']['admin.menu']));
 assert(!in_array('sf-admin-menu', $adminReferenceReadiness['required_custom_elements'], true));
-assert($adminReferenceReadiness['carrier_source_status']['form.checkbox']['source_backed_status'] === 'larena_owned_fallback_carrier');
+assert($adminReferenceReadiness['carrier_source_status']['form.checkbox']['source_backed_status'] === 'simai_framework_release_component');
 assert($adminReferenceReadiness['carrier_source_status']['toolbar.icon_button']['browser_smoke_ready']);
 
 $adminCarrierBlockers = UiResourcePackManifest::adminFrontendCarrierBlockers();
 assert($adminCarrierBlockers === []);
 assert(UiResourcePackManifest::adminFrontendCarrierSourceBlockers() === []);
 
-$adminCarrierAssetGraph = UiResourcePackManifest::adminFrontendCarrierAssetGraph();
-assert($adminCarrierAssetGraph->isValid());
-assert(count($adminCarrierAssetGraph->criticalRequirements()) === 11);
-foreach ($adminCarrierAssetGraph->criticalRequirements() as $requirement) {
-    assert($requirement->finalPathOwnedByCoreAssets);
-    assert($requirement->kind === UiAssetKind::Module);
-}
-
-$packageOwnedCarriers = UiResourcePackManifest::adminFrontendPackageOwnedCarriers();
-assert(array_keys($packageOwnedCarriers) === [
-    'admin.menu_item',
-    'navigation.breadcrumbs',
-    'data.table',
-    'data.tree_item',
-    'form.checkbox',
-    'media.avatar',
-    'navigation.pagination',
-    'status.progress_scale',
-    'status.tag',
-    'theme.toggle',
-    'toolbar.icon_button',
-]);
-assert(UiResourcePackManifest::adminFrontendPackageOwnedCustomElements() === [
-    'sf-admin-menu-item',
-    'sf-breadcrumbs',
-    'sf-view-table',
-    'sf-tree-item',
-    'sf-checkbox',
-    'sf-avatar',
-    'sf-pagination',
-    'sf-progress-scale',
-    'sf-tag',
-    'sf-switch',
-    'sf-button-icon',
-]);
-foreach ($packageOwnedCarriers as $carrier) {
-    assert($carrier['source_backed_status'] === 'larena_owned_fallback_carrier');
-    assert(is_file(__DIR__ . '/../../' . $carrier['resource_path']));
-}
-
-$publicationAssets = UiResourcePackManifest::adminFrontendPackageOwnedCarrierPublicationAssets();
-assert(count($publicationAssets) === 11);
-assert($publicationAssets[0]['asset_key'] === 'admin.menu_item.smart');
-assert($publicationAssets[0]['kind'] === 'module');
-foreach ($publicationAssets as $asset) {
-    assert($asset['source_backed_status'] === 'larena_owned_fallback_carrier');
-    assert(is_file(__DIR__ . '/../../' . $asset['resource_path']));
-}
+// larena/ui keeps no stub of a Framework element (owner decision 2026-12-07): every element comes from the release or a
+// pinned set, as it ships; no carrier module, no fallback file.
+assert(UiResourcePackManifest::adminFrontendCarrierAssetGraph()->criticalRequirements() === []);
+assert(UiResourcePackManifest::adminFrontendPackageOwnedCarriers() === []);
+assert(UiResourcePackManifest::adminFrontendPackageOwnedCustomElements() === []);
+assert(UiResourcePackManifest::adminFrontendPackageOwnedCarrierPublicationAssets() === []);
+assert(!is_dir(__DIR__ . '/../../resources/simai'));
+assert(!is_file(__DIR__ . '/../../resources/assets/smart/table/table.js'));
 
 $routePublicationAssets = UiResourcePackManifest::adminFrontendReadOnlyRoutePublicationAssets();
-assert(count($routePublicationAssets) === 13);
+assert(count($routePublicationAssets) === 2);
 // Root's old preview screens link the package's own preview stylesheet; the graph keeps no root aliases.
 assert(array_filter($routePublicationAssets, static fn (array $asset): bool => str_starts_with($asset['asset_key'], 'root.')) === []);
-assert($routePublicationAssets[11]['asset_key'] === 'admin.shell.read_only_route.css');
-assert($routePublicationAssets[11]['kind'] === 'css');
-assert(is_file(__DIR__ . '/../../' . $routePublicationAssets[11]['resource_path']));
-assert($routePublicationAssets[12]['asset_key'] === 'admin.foundation.preview.css');
-assert($routePublicationAssets[12]['kind'] === 'css');
-assert(is_file(__DIR__ . '/../../' . $routePublicationAssets[12]['resource_path']));
+assert($routePublicationAssets[0]['asset_key'] === 'admin.shell.read_only_route.css');
+assert($routePublicationAssets[0]['kind'] === 'css');
+assert(is_file(__DIR__ . '/../../' . $routePublicationAssets[0]['resource_path']));
+assert($routePublicationAssets[1]['asset_key'] === 'admin.foundation.preview.css');
+assert($routePublicationAssets[1]['kind'] === 'css');
+assert(is_file(__DIR__ . '/../../' . $routePublicationAssets[1]['resource_path']));
 // No route serves a larena/ui copy of sf-admin-menu beside the Admin set.
 assert(array_filter($routePublicationAssets, static fn (array $asset): bool => $asset['custom_element'] === 'sf-admin-menu' || str_contains($asset['resource_path'], '/admin-menu/')) === []);
-assert(!is_file(__DIR__ . '/../../resources/simai/smart/admin-menu/admin-menu.js'));
 
 $routeAssetGraph = UiResourcePackManifest::adminFrontendReadOnlyRouteAssetGraph();
 assert($routeAssetGraph->isValid());
-assert(count($routeAssetGraph->criticalRequirements()) === 13);
+assert(count($routeAssetGraph->criticalRequirements()) === 2);
 
 $assetDescriptorPath = __DIR__ . '/../../assets.yaml';
 $assetDescriptor = json_decode((string) file_get_contents($assetDescriptorPath), true, 512, JSON_THROW_ON_ERROR);
@@ -147,8 +106,8 @@ assert($assetDescriptor['policy']['local_only'] === true);
 assert($assetDescriptor['policy']['allow_cdn'] === false);
 assert($assetDescriptor['policy']['allow_template_direct_include'] === false);
 assert($assetDescriptor['policy']['final_path_owned_by_core_assets'] === true);
-assert(count($assetDescriptor['resources']) === 3);
-assert($assetDescriptor['resources'][2]['key'] === 'admin.foundation.preview.css');
+assert(count($assetDescriptor['resources']) === 2);
+assert($assetDescriptor['resources'][1]['key'] === 'admin.foundation.preview.css');
 foreach ($assetDescriptor['resources'] as $resource) {
     assert(is_file(__DIR__ . '/../../' . $resource['path']));
     assert(str_starts_with($resource['path'], 'resources/assets/'));
@@ -182,9 +141,4 @@ $adminCompleteReadiness = $resourcePack->adminFrontendSmokeReadiness(array_value
 assert($adminCompleteReadiness['status'] === 'ready_for_browser_smoke');
 assert($adminCompleteReadiness['missing_custom_elements'] === []);
 
-$adminPackageOwnedReadiness = $resourcePack->adminFrontendSmokeReadiness([
-    ...UiResourcePackManifest::adminFrontendReferenceCustomElements(),
-    ...UiResourcePackManifest::adminFrontendPackageOwnedCustomElements(),
-]);
-assert($adminPackageOwnedReadiness['status'] === 'ready_for_browser_smoke');
-assert($adminPackageOwnedReadiness['missing_custom_elements'] === []);
+
