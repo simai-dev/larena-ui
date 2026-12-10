@@ -10,9 +10,9 @@ use Larena\Ui\Frontend\FrontendRuntimeLock;
 $lock = FrontendRuntimeLock::bundled();
 // The free Framework release and the sets built over it, pinned together: the View set (sf-view, sf-view-table,
 // sf-view-properties ...) replaced Pro on 2026-12-07 (owner decision: the view and admin sets as they ship).
-assert($lock->pairId() === 'ui-1528362d8563-chart-105ea59b8819-admin-5e9efe2d552a-editor-dd821b37ecdb-view-ace1f218e26f');
+assert($lock->pairId() === 'ui-1528362d8563-chart-105ea59b8819-admin-5e9efe2d552a-editor-8a482ebafe02-view-ace1f218e26f');
 assert($lock->frameworkId() === 'ui-1528362d8563');
-assert($lock->packageIds() === ['chart' => 'chart-105ea59b8819', 'admin' => 'admin-5e9efe2d552a', 'editor' => 'editor-dd821b37ecdb', 'view' => 'view-ace1f218e26f']);
+assert($lock->packageIds() === ['chart' => 'chart-105ea59b8819', 'admin' => 'admin-5e9efe2d552a', 'editor' => 'editor-8a482ebafe02', 'view' => 'view-ace1f218e26f']);
 // Chart is built over ui-078a4b4c6f6e; it carries a pair range checked over the pinned pair (SIMAI Framework decision 2026-11-09).
 assert($lock->package('chart')['requires_framework'] === 'ui-078a4b4c6f6e');
 assert($lock->package('chart')['pair_range']['checked_over'] === $lock->frameworkId() && $lock->package('chart')['pair_range']['asset'] === 'pair-range.json');
@@ -33,9 +33,9 @@ assert($lock->package('admin')['repository'] === 'simai/ui-admin' && $lock->pack
 assert($lock->packageReleaseRepository('admin') === 'simai/ui-admin');
 assert($lock->component('sf-admin-menu')['package'] === 'admin' && $lock->component('sf-admin-menu')['source'] === 'admin/smart/admin-menu');
 // The Editor set (sf-editor left Pro with pro-cfaab360bb39) is built from package/ of simai/ui-editor and released
-// there; the Editor set 1.7.0 is built over the pinned pair itself (ui-1528362d8563) and carries its pair range checked
-// over it. The storage page editor hosts sf-editor from it.
-assert($lock->package('editor')['requires_framework'] === 'ui-1528362d8563');
+// there; the Editor set 1.7.2 is built over ui-8c775096829b and carries its pair range checked over the pinned pair
+// (ui-1528362d8563). The storage page editor hosts sf-editor from it.
+assert($lock->package('editor')['requires_framework'] === 'ui-8c775096829b');
 assert($lock->package('editor')['pair_range']['checked_over'] === $lock->frameworkId() && $lock->package('editor')['pair_range']['asset'] === 'pair-range.json');
 assert($lock->package('editor')['repository'] === 'simai/ui-editor' && $lock->package('editor')['package_path'] === 'package');
 assert($lock->packageReleaseRepository('editor') === 'simai/ui-editor');
@@ -44,7 +44,7 @@ assert($lock->component('sf-editor')['package'] === 'editor' && $lock->component
     && $lock->component('sf-editor')['css'] === 'editor/smart/editor/css/editor.min.css');
 assert($lock->packageLicence('editor') === ['ref' => 'PolyForm-Small-Business-1.0.0 OR PolyForm-Noncommercial-1.0.0 OR LicenseRef-SIMAI-Commercial', 'tier' => 'bundled-larena']);
 assert($lock->packageLicence('view') === ['ref' => 'PolyForm-Small-Business-1.0.0 OR PolyForm-Noncommercial-1.0.0 OR LicenseRef-SIMAI-Commercial', 'tier' => 'bundled-larena']);
-assert($lock->bundleId() === 'ui-1528362d8563-chart-105ea59b8819-admin-5e9efe2d552a-editor-dd821b37ecdb-view-ace1f218e26f-registry-398cdd47-exact-git-tree-v2');
+assert($lock->bundleId() === 'ui-1528362d8563-chart-105ea59b8819-admin-5e9efe2d552a-editor-8a482ebafe02-view-ace1f218e26f-registry-398cdd47-exact-git-tree-v2');
 assert($lock->uiBase() === 'ui/distr/' && $lock->smartBase() === 'ui/distr/smart/');
 assert($lock->packageBases() === ['chart' => 'chart/smart/', 'admin' => 'admin/smart/', 'editor' => 'editor/smart/', 'view' => 'view/smart/']);
 assert($lock->bootPackagesScript('/b/') === '{chart:{base:"\/b\/chart\/smart\/"},admin:{base:"\/b\/admin\/smart\/"},editor:{base:"\/b\/editor\/smart\/"},view:{base:"\/b\/view\/smart\/"}}');
@@ -98,10 +98,10 @@ assert($expectation['sources'] === [
         'files' => 161,
     ],
     [
-        'commit' => 'dd821b37ecdb7c30e394f724945c8ad7d9e7cf9f',
+        'commit' => '8a482ebafe0251a3c5d811998ab546a675398d84',
         'tree' => 'smart',
         'mount' => 'editor',
-        'archive_sha256' => '08c0333c3d743f19f41a483a98ce758fba6a199cbdc8a8a94ce0eae19a2744c9',
+        'archive_sha256' => '75976e9fd55540c0578ba64dd9b5ffc76bbb481fbe44feb29b6fed77885e0fda',
         'files' => 37,
     ],
     [
