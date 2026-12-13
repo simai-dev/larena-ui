@@ -18,7 +18,8 @@
       "size": {"type": "string", "enum": ["1/3", "1/2", "1", "2", "3"]},
       "disabled": {"type": "boolean"},
       "invalid": {"type": "boolean"},
-      "hint": {"type": "string", "maxLength": 255}
+      "hint": {"type": "string", "maxLength": 255},
+      "error-message": {"type": "string", "maxLength": 255}
     },
     "required": ["id", "name", "label"],
     "additionalProperties": false
@@ -71,7 +72,8 @@
       "size": "1",
       "disabled": false,
       "invalid": false,
-      "hint": "Shown in the browser title and page heading."
+      "hint": "Shown in the browser title and page heading.",
+      "error-message": "Enter a page title."
     },
     "controls": [
       {"key": "label", "source": "prop", "widget": "text", "min_length": 1, "max_length": 120},
@@ -81,7 +83,8 @@
       {"key": "required", "source": "prop", "widget": "boolean"},
       {"key": "disabled", "source": "prop", "widget": "boolean"},
       {"key": "invalid", "source": "prop", "widget": "boolean"},
-      {"key": "hint", "source": "prop", "widget": "text", "min_length": 1, "max_length": 255}
+      {"key": "hint", "source": "prop", "widget": "text", "min_length": 1, "max_length": 255},
+      {"key": "error-message", "source": "prop", "widget": "text", "min_length": 1, "max_length": 255}
     ],
     "code_preview": {"adapter": "smart_manager_php_v1", "omit_defaults": false},
     "i18n": {
@@ -96,7 +99,8 @@
           "required": "Required",
           "disabled": "Disabled",
           "invalid": "Error",
-          "hint": "Hint"
+          "hint": "Hint",
+          "error-message": "Error message"
         },
         "options": {
           "size": {"1/3": "Extra small · 1/3", "1/2": "Small · 1/2", "1": "Default · 1", "2": "Large · 2", "3": "Extra large · 3"},
@@ -114,7 +118,8 @@
           "required": "Обязательное",
           "disabled": "Отключено",
           "invalid": "Ошибка",
-          "hint": "Подсказка"
+          "hint": "Подсказка",
+          "error-message": "Текст ошибки"
         },
         "options": {
           "size": {"1/3": "Очень маленькое · 1/3", "1/2": "Маленькое · 1/2", "1": "Обычное · 1", "2": "Большое · 2", "3": "Очень большое · 3"},
