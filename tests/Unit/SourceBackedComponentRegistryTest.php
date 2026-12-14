@@ -9,10 +9,10 @@ use Larena\Ui\Frontend\SourceBackedComponentRegistry;
 
 $lock = FrontendRuntimeLock::bundled();
 assert($lock->tag() === null);
-assert($lock->pairId() === 'ui-56abd2750024-chart-105ea59b8819-admin-5e9efe2d552a-editor-a339b751a27f-view-ace1f218e26f');
+assert($lock->pairId() === 'ui-56abd2750024-chart-105ea59b8819-admin-5e9efe2d552a-editor-a339b751a27f-view-5440809a1c9b');
 assert(str_starts_with($lock->pairId(), 'ui-'));
 assert($lock->toArray()['ui']['commit'] === '56abd275002491fc84275ecf3e7822abb039a56b');
-assert($lock->package('view')['commit'] === 'ace1f218e26f5aaa1b68f7e5e6c762bbbcc7ff89');
+assert($lock->package('view')['commit'] === '5440809a1c9b9b68522e4104ef1db821b2980f44');
 
 $registry = SourceBackedComponentRegistry::bundled();
 assert($registry->get('sf-button')['source'] === 'ui/distr/smart/button');
