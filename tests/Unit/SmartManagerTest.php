@@ -54,6 +54,20 @@ assert(($payload['diagnostics']['frontend_tag'] ?? null) === 'sf-input');
 assert(($payload['diagnostics']['asset_contract_mode'] ?? null) === 'manifest_verified');
 assert(($payload['diagnostics']['production_ready'] ?? null) === false);
 
+// An invalid field carries its error text to sf-input, which shows it in place of the hint.
+$invalidField = (new SmartManager($registry))->render('ui.input', [
+    'id' => 'title',
+    'name' => 'title',
+    'label' => 'Title',
+    'invalid' => true,
+    'hint' => 'Shown in the page heading.',
+    'error-message' => 'Enter a title.',
+], $activation);
+assert($invalidField->isRenderable());
+assert(str_contains($invalidField->html(), ' invalid'));
+assert(str_contains($invalidField->html(), 'error-message="Enter a title."'));
+assert(str_contains($invalidField->html(), 'hint="Shown in the page heading."'));
+
 $nativeRegistry = new SmartRegistry();
 $nativeRegistry->registerRenderer('vendor.native.renderer', new class implements SmartBackendRenderer {
     public function render(SmartComponentManifest $manifest, array $props, array $slots = []): BackendRenderResult

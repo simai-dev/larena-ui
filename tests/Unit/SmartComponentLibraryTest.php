@@ -251,7 +251,7 @@ $inputControlKeys = array_map(
     static fn (array $control): string => (string) $control['key'],
     $inputReference->controls(),
 );
-assert($inputControlKeys === ['label', 'value', 'size', 'appearance', 'required', 'disabled', 'invalid', 'hint']);
+assert($inputControlKeys === ['label', 'value', 'size', 'appearance', 'required', 'disabled', 'invalid', 'hint', 'error-message']);
 
 $dataView = $catalog->component('ui.dataview');
 assert($dataView->examples['backend']['available'] === true);
