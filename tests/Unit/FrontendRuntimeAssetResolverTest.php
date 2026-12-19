@@ -53,12 +53,12 @@ $switched['packages']['view']['requires_framework'] = 'ui-aaaaaaaaaaaa';
 $switched['packages']['chart']['requires_framework'] = 'ui-aaaaaaaaaaaa';
 $switched['packages']['admin']['requires_framework'] = 'ui-aaaaaaaaaaaa';
 $switched['packages']['editor']['requires_framework'] = 'ui-aaaaaaaaaaaa';
-$switched['pair_id'] = 'ui-aaaaaaaaaaaa-chart-105ea59b8819-admin-5e9efe2d552a-editor-a339b751a27f-view-bd27b4d12d83';
+$switched['pair_id'] = 'ui-aaaaaaaaaaaa-chart-105ea59b8819-admin-5e9efe2d552a-editor-a339b751a27f-view-48b890fab0ed';
 $switched['bundle_id'] = $switched['pair_id'] . '-registry-4f7a68d1-exact-git-tree-v2';
 $switched['framework_registry']['compatibility_id'] = 'ui-aaaaaaaaaaaa';
 $switchedLock = FrontendRuntimeLock::fromArray($switched);
 assert($switchedLock->pairId() !== FrontendRuntimeLock::fromArray($baseline)->pairId());
-assert(FrontendRuntimeLock::fromArray($baseline)->pairId() === 'ui-946b28292557-chart-105ea59b8819-admin-5e9efe2d552a-editor-a339b751a27f-view-bd27b4d12d83');
+assert(FrontendRuntimeLock::fromArray($baseline)->pairId() === 'ui-946b28292557-chart-105ea59b8819-admin-5e9efe2d552a-editor-a339b751a27f-view-48b890fab0ed');
 
 $mismatched = $switched;
 $mismatched['pair_id'] = (string) $baseline['pair_id'];
