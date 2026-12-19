@@ -2,20 +2,20 @@
   "schema": "larena.ui.frontend_runtime_lock",
   "schema_version": 6,
   "runtime": "simai-framework",
-  "pair_id": "ui-946b28292557-chart-105ea59b8819-admin-5e9efe2d552a-editor-a339b751a27f-view-48b890fab0ed",
-  "bundle_id": "ui-946b28292557-chart-105ea59b8819-admin-5e9efe2d552a-editor-a339b751a27f-view-48b890fab0ed-registry-4f7a68d1-exact-git-tree-v2",
+  "pair_id": "ui-c7171b8d176b-chart-105ea59b8819-admin-5e9efe2d552a-editor-a339b751a27f-view-48b890fab0ed",
+  "bundle_id": "ui-c7171b8d176b-chart-105ea59b8819-admin-5e9efe2d552a-editor-a339b751a27f-view-48b890fab0ed-registry-5987249e-exact-git-tree-v2",
   "publication_profile": "exact-git-tree-v2",
   "tag": null,
   "ui": {
-    "release": "ui-946b28292557",
+    "release": "ui-c7171b8d176b",
     "repository": "simai/ui",
     "tag": null,
-    "commit": "946b28292557d9a4e267af4680aa78f0836273c2",
+    "commit": "c7171b8d176b487886a417feea9365993da121a8",
     "tree": "distr",
     "mount": "ui",
-    "sha256": "71084859b0024f7fb3d017f8a601fb77fb73fd558c95caabcad0bd15b30c775b",
-    "files": 18805,
-    "source_revision": "da14cfe9265929dbd9c090c554d8aa2b098547fb"
+    "sha256": "c704a87fff67b2eec90993e017917db01af9f8222c156ecb72ca946c3d1d89f3",
+    "files": 19206,
+    "source_revision": "9818bf55dab26f029712c9216cc546b89efa7793"
   },
   "packages": {
     "chart": {
@@ -46,7 +46,7 @@
       },
       "pair_range": {
         "asset": "pair-range.json",
-        "checked_over": "ui-946b28292557",
+        "checked_over": "ui-c7171b8d176b",
         "interface_sha256": "6e00fdc13974c16668e4fa68410488f51f31b13bff4b1321174c781f370e6e58",
         "sha256": "74bafa5b5f061393f20b36bc704a10a96f9490c93c96f70cef9702db4a9d9a32"
       }
@@ -79,7 +79,7 @@
       },
       "pair_range": {
         "asset": "pair-range.json",
-        "checked_over": "ui-946b28292557",
+        "checked_over": "ui-c7171b8d176b",
         "interface_sha256": "5e5c4e9d5cd064f35325a87187764bce7bfb56860c468cb590dfb8339dc3f072",
         "sha256": "15add9fe35cb5a146c1437d713448b8881af5cd728b9b87dc4ac28db17921077"
       }
@@ -112,7 +112,7 @@
       },
       "pair_range": {
         "asset": "pair-range.json",
-        "checked_over": "ui-946b28292557",
+        "checked_over": "ui-c7171b8d176b",
         "interface_sha256": "21a168e709344a8b322d6e62c723a4f394fb635abbef76787f71e60973586331",
         "sha256": "b367a2e646bb0dd62dd17b5f4f6526f8159687f858ae951cc5b6344bfdce07bd"
       }
@@ -145,7 +145,7 @@
       },
       "pair_range": {
         "asset": "pair-range.json",
-        "checked_over": "ui-946b28292557",
+        "checked_over": "ui-c7171b8d176b",
         "interface_sha256": "331a482a776cd5a2b42755de2a3739ab084e0eae8e201a8aa2f036d126a1d086",
         "sha256": "e7c1addd437401ae57fb18d2ed4208e3cccf5ae6358e6358bb496e560b8ce38f"
       }
@@ -153,23 +153,23 @@
   },
   "framework_registry": {
     "schema_id": "simai.framework.contract-registry",
-    "compatibility_id": "ui-946b28292557",
+    "compatibility_id": "ui-c7171b8d176b",
     "profile": "plain-assets-v1",
     "relative_path": "contract/contracts/generated/framework-contract-registry.json",
-    "file_sha256": "4f7a68d1235584c793c607b6e95ff93d04c5e589d17a9e9ca3cc934cd0972762",
+    "file_sha256": "5987249ed4cdab17c6aa578c1d6c33df0a4a457eb6929acc1b8916a6f77622e4",
     "source": {
       "tag": null,
-      "commit": "3241ea3ae4bd11e587f8b7febdf0181bcd93f2a0",
+      "commit": "0829387dff64f910a183dbb19611f9ac4e940e01",
       "tree": "contracts/generated",
       "mount": "contract",
-      "sha256": "50f0bf5f73dd71a7ea5ddfe11ccf12f4a11f41f22577f20ad94658676cbf4de3",
+      "sha256": "6e6d7f627c5f4c6d3e7f50dd16dab77d5e4493a49e10638442a98adb2fdfb15a",
       "files": 2,
-      "tree_oid": "140d82367674fa2975976010c9545f2f86a2f691"
+      "tree_oid": "2f4a237de6dff467749628a1d7b6c7bf1489fbc8"
     },
     "documentation_source": {
       "schema": "docara.documentation_source.v1",
       "relative_path": "contract/contracts/generated/documentation-source.json",
-      "file_sha256": "7f12b47cbe01dcf3bcd274a492620f94b83888aaff0d51fc9f863f89bf9d7ad9"
+      "file_sha256": "2410434685dacc81e3f067fcc0934f1da4a18d7cfc486709ca7757c2b5230428"
     }
   },
   "boot": {
