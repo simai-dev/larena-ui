@@ -722,6 +722,10 @@
         if (openWatch === watch) followRecordAddress(id, 'no record in ' + RECORD_OPEN_WAIT + ' ms');
       }, RECORD_OPEN_WAIT);
     };
+    // Only the record asked last is opened (Z-046): every open of one record and every «edit» takes the next number,
+    // and a port answer that comes back after a later ask opens nothing and follows no address. The view still gets
+    // the answer as it came.
+    var latestRecordAsk = 0;
     var permissions = parse(records.dataset.larenaPortCapabilities || '[]', []);
     var shownRecords = [];
     // The query of the shown rows; "Show more" appends the next pages of the same query.
@@ -796,7 +800,16 @@
       // One record asked to open (its title, a double click, «view» of its menu): watched until it is on screen.
       var openedId = intent === 'record.open' && Array.isArray(payload?.record_ids) && payload.record_ids.length === 1
         && typeof payload.record_ids[0] === 'string' && payload.record_ids[0] !== '' ? payload.record_ids[0] : null;
-      if (openedId) watchRecordOpen(openedId);
+      var recordAsk = 0;
+      if (intent === 'record.open' && Array.isArray(payload?.record_ids)) {
+        recordAsk = ++latestRecordAsk;
+        if (openedId) watchRecordOpen(openedId);
+      } else if (intent === 'record.mutate' && payload?.action_id === 'edit') {
+        recordAsk = ++latestRecordAsk;
+        // An «edit» asked after an open ends the wait for that open's record.
+        if (openWatch) { window.clearTimeout?.(openWatch.timer); openWatch = null; }
+      }
+      var askedLast = function () { return recordAsk === latestRecordAsk; };
       var sent = {...payload};
       if (intent === 'view.save') {
         sent = {key: payload?.key, query: payload?.query || {}};
@@ -849,11 +862,12 @@
           else if (intent === 'view.open' || (answer.answer === 'applied' && opened.saved_view_id === payload?.key)) delete opened.saved_view_id;
           view.query = opened;
         }
-        if (answer.answer === 'applied' && intent === 'record.open') navigateRecord(payload.record_ids[0], 'view');
-        else if (openedId && openWatch?.id === openedId) {
+        if (answer.answer === 'applied' && intent === 'record.open') {
+          if (askedLast()) navigateRecord(payload.record_ids[0], 'view');
+        } else if (openedId && askedLast() && openWatch?.id === openedId) {
           followRecordAddress(openedId, 'the port answered ' + answer.answer + (answer.reason ? ' ' + answer.reason : ''));
         }
-        if (answer.answer === 'applied' && intent === 'record.mutate' && payload.action_id === 'edit') {
+        if (answer.answer === 'applied' && intent === 'record.mutate' && payload.action_id === 'edit' && askedLast()) {
           navigateRecord(payload.record_ids[0], 'edit');
         }
         if (answer.answer === 'applied' && intent === 'view.create_record') {
@@ -873,7 +887,7 @@
         return answer;
       } catch (error) {
         if (options?.signal?.aborted) throw error;
-        if (openedId && openWatch?.id === openedId) followRecordAddress(openedId, 'the port did not answer: ' + (error?.message || 'port_unavailable'));
+        if (openedId && askedLast() && openWatch?.id === openedId) followRecordAddress(openedId, 'the port did not answer: ' + (error?.message || 'port_unavailable'));
         return {answer: 'unavailable', reason: error?.message || 'port_unavailable'};
       }
     }});
