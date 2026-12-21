@@ -425,3 +425,103 @@ test('a late answer to an earlier open never replaces the record asked last', as
     assert.deepEqual(twice.h.assigned, []);
     assert.deepEqual(twice.h.warnings, []);
 });
+
+// Z-046 (повтор), Станислав on 1.7.120: client A asked, client B opened and loaded in full, and only then A's late answer
+// put A back in the address and the panel. The admin's record panel numbers every opening (reserve/isCurrent, open and
+// push with {ticket}); the list takes its ticket from it the moment it asks, so a record opened another way (its link,
+// «Назад», a close) ends the earlier asks too. This model of the panel keeps the same rules.
+const ticketPanel = () => {
+    let latest = 0;
+    const panel = {location: null, opened: [], asks: 0,
+        reserve: () => { panel.asks += 1; return ++latest; },
+        isCurrent: (ticket) => ticket === latest,
+        open(href, options) {
+            const ticket = options?.ticket ?? ++latest;
+            if (ticket !== latest) return true;
+            panel.opened.push(href);
+            panel.location.search = new URL(href).search;
+            return true;
+        }};
+    return panel;
+};
+const recordOf = (href) => new URL(href, 'http://localhost').searchParams.get('record_id');
+const portRace = async () => {
+    const pending = [];
+    const panel = ticketPanel();
+    const h = await harness(() => new Promise((resolve, reject) => pending.push({resolve, reject})), {panel});
+    panel.location = h.location;
+    return {h, panel, pending};
+};
+
+test('a record opened by its link while the port is asked for another: the late answer opens nothing, follows nothing', async () => {
+    const {h, panel, pending} = await portRace();
+    const late = h.view.port.raise('record.open', {action_id: 'view', record_ids: ['client-A']}, {});
+    await tick(); await tick();
+    // B opens by its title link, the panel shows it and the address names it.
+    panel.open('http://localhost/admin/cms?record_id=client-B&record_mode=view');
+    assert.equal(recordOf(h.location.href), 'client-B');
+    pending[0].resolve({answer: 'applied'});
+    assert.equal((await late).answer, 'applied', 'the view gets the answer as it came');
+    assert.deepEqual(panel.opened.map(recordOf), ['client-B'], 'the panel and its data stay B');
+    assert.equal(recordOf(h.location.href), 'client-B', 'the address stays B');
+    assert.deepEqual(h.assigned, []);
+    // The wait for A is over too: run, it follows no address.
+    h.timers.forEach((timer) => timer.run());
+    assert.deepEqual(h.assigned, []);
+    assert.deepEqual(h.warnings, []);
+    assert.equal(panel.asks, 1, 'the ticket was the panel\'s');
+});
+
+for (const end of ['rejected', 'refused']) {
+    test(`a late ${end === 'rejected' ? 'failed request (catch)' : 'refusal'} for a record asked before another opens nothing and leaves for no page`, async () => {
+        const {h, panel, pending} = await portRace();
+        const late = h.view.port.raise('record.open', {action_id: 'view', record_ids: ['client-A']}, {});
+        await tick(); await tick();
+        panel.open('http://localhost/admin/cms?record_id=client-B&record_mode=view');
+        if (end === 'refused') pending[0].resolve({answer: 'refused', reason: 'operation-denied'});
+        else pending[0].reject(new Error('network'));
+        assert.equal((await late).answer, end === 'refused' ? 'refused' : 'unavailable');
+        assert.deepEqual(h.assigned, [], `${end}: no move to A's address`);
+        assert.deepEqual(h.warnings, [], `${end}: nothing said about A`);
+        assert.equal(recordOf(h.location.href), 'client-B');
+    });
+}
+
+test('«Create» takes a ticket too: an open of A answered after «Create» opens nothing', async () => {
+    // A asked, «Create» answered first: the create form stays, A's late answer does not replace it.
+    const first = await portRace();
+    const late = first.h.view.port.raise('record.open', {action_id: 'view', record_ids: ['client-A']}, {});
+    await tick(); await tick();
+    const create = first.h.view.port.raise('view.create_record', {}, {});
+    await tick(); await tick();
+    first.pending[1].resolve({answer: 'applied'});
+    await create;
+    assert.deepEqual(first.panel.opened.map((href) => new URL(href).searchParams.get('record_mode')), ['create']);
+    first.pending[0].resolve({answer: 'applied'});
+    await late;
+    assert.deepEqual(first.panel.opened.length, 1, 'A does not open after «Create»');
+    assert.equal(new URL(first.h.location.href).searchParams.get('record_mode'), 'create');
+    assert.deepEqual(first.h.assigned, []);
+});
+
+test('«Create» of an item on another page, then B opened by its link: the late «Create» answer leaves for no page', async () => {
+    const second = await portRace();
+    second.h.view.dataset.larenaCreateItems = JSON.stringify([{id: 'section', href: '/admin/catalog/sections?record_mode=create'}]);
+    const away = second.h.view.port.raise('view.create_record', {item: 'section'}, {});
+    await tick(); await tick();
+    second.panel.open('http://localhost/admin/cms?record_id=client-B&record_mode=view');
+    second.pending[0].resolve({answer: 'applied'});
+    await away;
+    assert.deepEqual(second.h.assigned, [], 'no move to the other page');
+    assert.equal(recordOf(second.h.location.href), 'client-B');
+});
+
+test('several records asked to open end the wait for a record asked before them', async () => {
+    const h = await harness({answer: 'applied'}, {panel: {open: () => true}});
+    await h.view.port.raise('record.open', {action_id: 'view', record_ids: ['record-1']}, {});
+    assert.equal(h.timers.length, 1);
+    await h.view.port.raise('record.open', {action_id: 'view', record_ids: ['record-2', 'record-3']}, {});
+    assert.equal(h.timers[0].cleared, true, 'the wait for record-1 is over');
+    h.timers[0].run();
+    assert.deepEqual(h.assigned, [], 'record-1\'s address is not followed');
+});
