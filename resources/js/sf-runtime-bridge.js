@@ -691,15 +691,15 @@
       }
       return {...data, records: projected};
     };
-    var navigateRecord = function (id, mode, structureId) {
+    var navigateRecord = function (id, mode, structureId, ticket) {
       var url = new URL(window.location.href);
       if (structureId) url.searchParams.set('structure_id', structureId);
       if (id) url.searchParams.set('record_id', id);
       else url.searchParams.delete('record_id');
       url.searchParams.set('record_mode', mode);
       url.hash = mode === 'view' ? 'admin-record-view' : 'admin-record-editor';
-      // The record panel opens over the list in place when the admin page offers it.
-      if (window.LarenaRecordPanel && window.LarenaRecordPanel.open(url.href)) return;
+      // The record panel opens over the list in place when the admin page offers it, for the opening that holds ticket.
+      if (window.LarenaRecordPanel && window.LarenaRecordPanel.open(url.href, ticket === undefined ? undefined : {ticket: ticket})) return;
       window.location.assign(url.href);
     };
     // A record a person asked to open is never left unopened without a word: when the port refuses, does not answer,
@@ -713,19 +713,32 @@
       if (typeof console !== 'undefined') console.warn('larena: record ' + id + ' did not open here (' + why + '); following its address');
       window.location.assign(recordAddress(id));
     };
-    var watchRecordOpen = function (id) {
+    var watchRecordOpen = function (id, ask) {
       if (openWatch) window.clearTimeout?.(openWatch.timer);
       var watch = {id: id, timer: null};
       openWatch = watch;
       if (typeof window.setTimeout !== 'function') return;
       watch.timer = window.setTimeout(function () {
-        if (openWatch === watch) followRecordAddress(id, 'no record in ' + RECORD_OPEN_WAIT + ' ms');
+        // A record opened after this one (here, by its link, or a close) ends the wait without a word.
+        if (openWatch === watch && ask.current()) followRecordAddress(id, 'no record in ' + RECORD_OPEN_WAIT + ' ms');
       }, RECORD_OPEN_WAIT);
     };
-    // Only the record asked last is opened (Z-046): every open of one record and every «edit» takes the next number,
-    // and a port answer that comes back after a later ask opens nothing and follows no address. The view still gets
-    // the answer as it came.
+    // Only the record asked last is opened (Z-046, повтор). Every open of records, every «edit» and every «Create» takes
+    // a ticket the moment it is asked; a port answer that comes back when its ticket is no longer the last opens
+    // nothing and follows no address, whether the later opening has finished or not. The view still gets the answer as
+    // it came. Where the admin page has its record panel the ticket is the panel's (LarenaRecordPanel.reserve), so a
+    // record opened by its link, by «Назад» or a close also ends the earlier asks; without the panel the list counts
+    // its own asks.
     var latestRecordAsk = 0;
+    var takeRecordTicket = function () {
+      var panel = window.LarenaRecordPanel;
+      if (panel && typeof panel.reserve === 'function' && typeof panel.isCurrent === 'function') {
+        var ticket = panel.reserve();
+        return {ticket: ticket, current: function () { return panel.isCurrent(ticket) === true; }};
+      }
+      var own = ++latestRecordAsk;
+      return {ticket: undefined, current: function () { return own === latestRecordAsk; }};
+    };
     var permissions = parse(records.dataset.larenaPortCapabilities || '[]', []);
     var shownRecords = [];
     // The query of the shown rows; "Show more" appends the next pages of the same query.
@@ -800,16 +813,18 @@
       // One record asked to open (its title, a double click, «view» of its menu): watched until it is on screen.
       var openedId = intent === 'record.open' && Array.isArray(payload?.record_ids) && payload.record_ids.length === 1
         && typeof payload.record_ids[0] === 'string' && payload.record_ids[0] !== '' ? payload.record_ids[0] : null;
-      var recordAsk = 0;
+      var recordAsk = null;
       if (intent === 'record.open' && Array.isArray(payload?.record_ids)) {
-        recordAsk = ++latestRecordAsk;
-        if (openedId) watchRecordOpen(openedId);
-      } else if (intent === 'record.mutate' && payload?.action_id === 'edit') {
-        recordAsk = ++latestRecordAsk;
-        // An «edit» asked after an open ends the wait for that open's record.
+        recordAsk = takeRecordTicket();
+        if (openedId) watchRecordOpen(openedId, recordAsk);
+        // Several records at once are not watched, and the wait for a record asked before them is over.
+        else if (openWatch) { window.clearTimeout?.(openWatch.timer); openWatch = null; }
+      } else if ((intent === 'record.mutate' && payload?.action_id === 'edit') || intent === 'view.create_record') {
+        recordAsk = takeRecordTicket();
+        // An «edit» or a «Create» asked after an open ends the wait for that open's record.
         if (openWatch) { window.clearTimeout?.(openWatch.timer); openWatch = null; }
       }
-      var askedLast = function () { return recordAsk === latestRecordAsk; };
+      var askedLast = function () { return recordAsk !== null && recordAsk.current(); };
       var sent = {...payload};
       if (intent === 'view.save') {
         sent = {key: payload?.key, query: payload?.query || {}};
@@ -863,25 +878,26 @@
           view.query = opened;
         }
         if (answer.answer === 'applied' && intent === 'record.open') {
-          if (askedLast()) navigateRecord(payload.record_ids[0], 'view');
+          if (askedLast()) navigateRecord(payload.record_ids[0], 'view', null, recordAsk.ticket);
         } else if (openedId && askedLast() && openWatch?.id === openedId) {
           followRecordAddress(openedId, 'the port answered ' + answer.answer + (answer.reason ? ' ' + answer.reason : ''));
         }
         if (answer.answer === 'applied' && intent === 'record.mutate' && payload.action_id === 'edit' && askedLast()) {
-          navigateRecord(payload.record_ids[0], 'edit');
+          navigateRecord(payload.record_ids[0], 'edit', null, recordAsk.ticket);
         }
-        if (answer.answer === 'applied' && intent === 'view.create_record') {
+        if (answer.answer === 'applied' && intent === 'view.create_record' && askedLast()) {
           // A composite «Create» item may name another structure (a section from the catalog list).
           var created = parse(view.dataset.larenaCreateItems || '[]', []);
           var item = Array.isArray(created) ? created.find(function (entry) { return entry && entry.id === payload?.item; }) : null;
           // An item may carry the address the host built for it (the Storage section keeps the storage in its path).
           if (item && typeof item.href === 'string' && item.href.startsWith('/admin/')) {
             var target = new URL(item.href, window.location.href);
-            if (!(window.LarenaRecordPanel && target.pathname === window.location.pathname && window.LarenaRecordPanel.open(target.href))) {
+            if (!(window.LarenaRecordPanel && target.pathname === window.location.pathname
+              && window.LarenaRecordPanel.open(target.href, recordAsk.ticket === undefined ? undefined : {ticket: recordAsk.ticket}))) {
               window.location.assign(target.href);
             }
           } else {
-            navigateRecord('', 'create', item && typeof item.structure_id === 'string' ? item.structure_id : null);
+            navigateRecord('', 'create', item && typeof item.structure_id === 'string' ? item.structure_id : null, recordAsk.ticket);
           }
         }
         return answer;
