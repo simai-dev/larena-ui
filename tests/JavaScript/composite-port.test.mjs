@@ -379,3 +379,49 @@ test('a record asked to open is never left unopened without a word: its address 
     assert.deepEqual(other.assigned, []);
     assert.equal(other.timers.length, 0);
 });
+
+// Z-046: two records opened one after the other, the port answers the first one late. The record asked last stays
+// open (the panel and the address name it); the late answer still reaches the view as it came.
+test('a late answer to an earlier open never replaces the record asked last', async () => {
+    const shownIds = (hrefs) => hrefs.map((href) => new URL(href, 'http://localhost').searchParams.get('record_id'));
+    const race = async (first, second, {panel = true, firstAnswer = {answer: 'applied'}} = {}) => {
+        const pending = [];
+        const opened = [];
+        const h = await harness(() => new Promise((resolve) => pending.push(resolve)),
+            panel ? {panel: {open: (href) => { opened.push(href); return true; }}} : {});
+        const late = h.view.port.raise(first[0], first[1], {});
+        await tick(); await tick();
+        const last = h.view.port.raise(second[0], second[1], {});
+        await tick(); await tick();
+        assert.equal(pending.length, 2, 'both asked the port');
+        pending[1]({answer: 'applied'});
+        assert.equal((await last).answer, 'applied');
+        pending[0](firstAnswer);
+        assert.equal((await late).answer, firstAnswer.answer, 'the late answer reaches the view as it came');
+        return {h, opened};
+    };
+    const open = (id) => ['record.open', {action_id: 'view', record_ids: [id]}];
+    // Two records, through the panel: only record-2 is opened.
+    const panel = await race(open('record-1'), open('record-2'));
+    assert.deepEqual(shownIds(panel.opened), ['record-2']);
+    assert.match(panel.opened[0], /record_mode=view/u);
+    assert.deepEqual(panel.h.assigned, []);
+    // Without the panel the page follows the address of record-2 only.
+    const page = await race(open('record-1'), open('record-2'), {panel: false});
+    assert.deepEqual(shownIds(page.h.assigned), ['record-2']);
+    // «Edit» of record-1, then record-2 opened: record-2 in view mode, nothing for record-1.
+    const edit = await race(['record.mutate', {action_id: 'edit', record_ids: ['record-1']}], open('record-2'));
+    assert.deepEqual(shownIds(edit.opened), ['record-2']);
+    assert.match(edit.opened[0], /record_mode=view/u);
+    assert.deepEqual(edit.h.assigned, []);
+    // Record-1 opened, then «edit» of record-2: record-2 in edit mode, and the wait for record-1 is over.
+    const editLast = await race(open('record-1'), ['record.mutate', {action_id: 'edit', record_ids: ['record-2']}]);
+    assert.deepEqual(shownIds(editLast.opened), ['record-2']);
+    assert.match(editLast.opened[0], /record_mode=edit/u);
+    assert.ok(editLast.h.timers.every((timer) => timer.cleared), 'no wait for record-1 is left to follow its address');
+    // The same record twice, the first answer a late refusal: the second open stands and no address is followed.
+    const twice = await race(open('record-1'), open('record-1'), {firstAnswer: {answer: 'refused', reason: 'operation-denied'}});
+    assert.deepEqual(shownIds(twice.opened), ['record-1']);
+    assert.deepEqual(twice.h.assigned, []);
+    assert.deepEqual(twice.h.warnings, []);
+});
