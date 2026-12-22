@@ -571,6 +571,12 @@
       copy.payload = {...(copy.payload && typeof copy.payload === 'object' ? copy.payload : {})};
       delete copy.payload.sequence;
       delete copy.payload.reason;
+      // No filters is no filters, printed as a list or as an object, as Core's own matching rule has it (early-port.js):
+      // a list that answered echo.filters `[]` (PHP's empty array) asked with it on a reload and was asked twice.
+      var query = copy.payload.query;
+      if (query && typeof query === 'object' && Array.isArray(query.filters) && query.filters.length === 0) {
+        copy.payload.query = {...query, filters: {}};
+      }
       return canonical(copy);
     };
     var same = false;
