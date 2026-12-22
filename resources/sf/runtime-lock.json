@@ -2,20 +2,20 @@
   "schema": "larena.ui.frontend_runtime_lock",
   "schema_version": 6,
   "runtime": "simai-framework",
-  "pair_id": "ui-c7171b8d176b-chart-105ea59b8819-admin-5e9efe2d552a-editor-a339b751a27f-view-48b890fab0ed",
-  "bundle_id": "ui-c7171b8d176b-chart-105ea59b8819-admin-5e9efe2d552a-editor-a339b751a27f-view-48b890fab0ed-registry-5987249e-exact-git-tree-v2",
+  "pair_id": "ui-9a0a28ddd5c5-chart-105ea59b8819-admin-5e9efe2d552a-editor-a339b751a27f-view-6bbc07a96dd2",
+  "bundle_id": "ui-9a0a28ddd5c5-chart-105ea59b8819-admin-5e9efe2d552a-editor-a339b751a27f-view-6bbc07a96dd2-registry-f6e2accf-exact-git-tree-v2",
   "publication_profile": "exact-git-tree-v2",
   "tag": null,
   "ui": {
-    "release": "ui-c7171b8d176b",
+    "release": "ui-9a0a28ddd5c5",
     "repository": "simai/ui",
     "tag": null,
-    "commit": "c7171b8d176b487886a417feea9365993da121a8",
+    "commit": "9a0a28ddd5c5aa67036f9163c217807adf1a8074",
     "tree": "distr",
     "mount": "ui",
-    "sha256": "c704a87fff67b2eec90993e017917db01af9f8222c156ecb72ca946c3d1d89f3",
-    "files": 19206,
-    "source_revision": "9818bf55dab26f029712c9216cc546b89efa7793"
+    "sha256": "67dd28d37878056e176864d7b474ae3094f068443360909df482553cda826e3f",
+    "files": 19351,
+    "source_revision": "995bf089c5ead706d0935f9d2ff10d5cb6e49d90"
   },
   "packages": {
     "chart": {
@@ -46,7 +46,7 @@
       },
       "pair_range": {
         "asset": "pair-range.json",
-        "checked_over": "ui-c7171b8d176b",
+        "checked_over": "ui-9a0a28ddd5c5",
         "interface_sha256": "6e00fdc13974c16668e4fa68410488f51f31b13bff4b1321174c781f370e6e58",
         "sha256": "74bafa5b5f061393f20b36bc704a10a96f9490c93c96f70cef9702db4a9d9a32"
       }
@@ -79,7 +79,7 @@
       },
       "pair_range": {
         "asset": "pair-range.json",
-        "checked_over": "ui-c7171b8d176b",
+        "checked_over": "ui-9a0a28ddd5c5",
         "interface_sha256": "5e5c4e9d5cd064f35325a87187764bce7bfb56860c468cb590dfb8339dc3f072",
         "sha256": "15add9fe35cb5a146c1437d713448b8881af5cd728b9b87dc4ac28db17921077"
       }
@@ -112,23 +112,23 @@
       },
       "pair_range": {
         "asset": "pair-range.json",
-        "checked_over": "ui-c7171b8d176b",
+        "checked_over": "ui-9a0a28ddd5c5",
         "interface_sha256": "21a168e709344a8b322d6e62c723a4f394fb635abbef76787f71e60973586331",
         "sha256": "b367a2e646bb0dd62dd17b5f4f6526f8159687f858ae951cc5b6344bfdce07bd"
       }
     },
     "view": {
-      "release": "view-48b890fab0ed",
+      "release": "view-6bbc07a96dd2",
       "repository": "simai/ui-view",
       "tag": null,
-      "commit": "48b890fab0ed6dee47ae49b4c1f0750dbe7af25c",
+      "commit": "6bbc07a96dd2d499847459791ce6c7c11e3c0495",
       "tree": "smart",
       "mount": "view",
-      "sha256": "769c536d1e7cacff6664deb76e7c1cb9665449ee234cd9799fc7746479eb6d1c",
+      "sha256": "9d4b0184db7d09f1413073ace9d9e764fcad279c0d9b8aa818b07853ae8154a1",
       "files": 262,
       "requires_framework": "ui-1528362d8563",
       "package_path": "package",
-      "package_tree": "7b395e7ab66f80610ccf8c8954e4464ccb6086ee",
+      "package_tree": "982d4381461fe62f8a470955957d2cafa428d77d",
       "framework_source": {
         "repository": "simai/ui-source",
         "revision": "b11f57eed8f581ab77a58972bf6594d54d13361d"
@@ -137,39 +137,39 @@
         "repository": "simai/ui-builder",
         "revision": "58fc73027f3b40a9f6fcc82f67e89542e4f1fb05"
       },
-      "manifest_sha256": "940e9910b9337c6f6105a503885bda4e2a6d9f8c879a537bb8b1986f2fdb2f27",
-      "receipt_sha256": "10c2e82d589c71cd8b62d574e30db30bc6888e2e5e2b0f9ca1dda223ef24e62f",
+      "manifest_sha256": "69a429d5dfa238f4dcb1cd8c25f75710bb02dadb4d6b669d527bc47720665ac4",
+      "receipt_sha256": "aa53e9e5bed1e0aa6a56d5493d901841d89252969280f7bba83632bbd235b3a0",
       "licence": {
         "ref": "PolyForm-Small-Business-1.0.0 OR PolyForm-Noncommercial-1.0.0 OR LicenseRef-SIMAI-Commercial",
         "tier": "bundled-larena"
       },
       "pair_range": {
         "asset": "pair-range.json",
-        "checked_over": "ui-c7171b8d176b",
+        "checked_over": "ui-9a0a28ddd5c5",
         "interface_sha256": "331a482a776cd5a2b42755de2a3739ab084e0eae8e201a8aa2f036d126a1d086",
-        "sha256": "e7c1addd437401ae57fb18d2ed4208e3cccf5ae6358e6358bb496e560b8ce38f"
+        "sha256": "9661aee7dedf0d0362492c5321ec5b3e8744529ab86f104b2f46c4938b415996"
       }
     }
   },
   "framework_registry": {
     "schema_id": "simai.framework.contract-registry",
-    "compatibility_id": "ui-c7171b8d176b",
+    "compatibility_id": "ui-9a0a28ddd5c5",
     "profile": "plain-assets-v1",
     "relative_path": "contract/contracts/generated/framework-contract-registry.json",
-    "file_sha256": "5987249ed4cdab17c6aa578c1d6c33df0a4a457eb6929acc1b8916a6f77622e4",
+    "file_sha256": "f6e2accf41e29c3de2cf8a035a7c2aae3ce8f5c4fa6a0a81472528fae27b62c7",
     "source": {
       "tag": null,
-      "commit": "0829387dff64f910a183dbb19611f9ac4e940e01",
+      "commit": "e00625ef616858b5ee6efccf81972ea30a9d7751",
       "tree": "contracts/generated",
       "mount": "contract",
-      "sha256": "6e6d7f627c5f4c6d3e7f50dd16dab77d5e4493a49e10638442a98adb2fdfb15a",
+      "sha256": "507f95ee9aaa2d156dd0002c622eb7c8e7df1ac3aa4ecc497cb34ce5d94ec9a1",
       "files": 2,
-      "tree_oid": "2f4a237de6dff467749628a1d7b6c7bf1489fbc8"
+      "tree_oid": "25ef4c1fce0f9fa9b4646bd19fcacde5fa667ed7"
     },
     "documentation_source": {
       "schema": "docara.documentation_source.v1",
       "relative_path": "contract/contracts/generated/documentation-source.json",
-      "file_sha256": "2410434685dacc81e3f067fcc0934f1da4a18d7cfc486709ca7757c2b5230428"
+      "file_sha256": "fe54de552da9519d7ca93ac9e951a2bbce9eebf0ea43916dadfcf2805fba5738"
     }
   },
   "boot": {
