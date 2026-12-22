@@ -312,6 +312,21 @@ test('the first query takes the early answer of the same call, once', async () =
     assert.equal(h.calls.length, 1);
 });
 
+test('no filters printed as a list is the same first query: a reload asks once', async () => {
+    // The history entry keeps the query as the port echoed it; a PHP host echoes no filters as `[]` (Серверы 22.12:
+    // query.change went twice in 3 openings of 6, the two requests apart only in `{}` and `[]`).
+    const early = earlyPort();
+    const h = await harness({answer: 'applied', sequence: 1, data: earlyAnswer.data}, {island: declared('workbench.demo_solutions'), early});
+    const first = await h.view.port.raise('query.change', {sequence: 1, query: {...h.view.query, filters: []}, reason: 'host-connected'}, {});
+    assert.equal(first.answer, 'applied');
+    assert.equal(h.calls.length, 0, 'the early answer is taken, no second request');
+    // Filters that hold anything are compared as they are.
+    const filtered = earlyPort();
+    const other = await harness({answer: 'applied', sequence: 1, data: earlyAnswer.data}, {island: declared('workbench.demo_solutions'), early: filtered});
+    await other.view.port.raise('query.change', {sequence: 1, query: {...other.view.query, filters: {owner: 'a'}}, reason: 'host-connected'}, {});
+    assert.equal(other.calls.length, 1);
+});
+
 test('a first query that is not the declared call lets the early one go and asks the port', async () => {
     const early = earlyPort();
     const h = await harness({answer: 'applied', sequence: 1, data: earlyAnswer.data}, {island: declared('workbench.other'), early});
