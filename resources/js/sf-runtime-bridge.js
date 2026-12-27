@@ -879,7 +879,10 @@
           // The Storage list keeps the open saved view in its query: the queries that follow show
           // that view's column layout. Deleting it, or opening something else, leaves it.
           var opened = {...(view.query || {})};
-          if (intent === 'view.open' && answer.answer === 'applied') opened.saved_view_id = payload?.key;
+          // «All records» is the list without a saved view: a column change made there is the list's own, not a view's.
+          var stored = payload?.key !== 'default'
+            || answer.data?.saved_views?.some?.(function (entry) { return entry?.key === 'default'; }) === true;
+          if (intent === 'view.open' && answer.answer === 'applied' && stored) opened.saved_view_id = payload?.key;
           else if (intent === 'view.open' || (answer.answer === 'applied' && opened.saved_view_id === payload?.key)) delete opened.saved_view_id;
           view.query = opened;
         }

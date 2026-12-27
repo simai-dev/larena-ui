@@ -10,9 +10,9 @@ use Larena\Ui\Frontend\FrontendRuntimeLock;
 $lock = FrontendRuntimeLock::bundled();
 // The free Framework release and the sets built over it, pinned together: the View set (sf-view, sf-view-table,
 // sf-view-properties ...) replaced Pro on 2026-12-07 (owner decision: the view and admin sets as they ship).
-assert($lock->pairId() === 'ui-9a0a28ddd5c5-chart-105ea59b8819-admin-5e9efe2d552a-editor-a339b751a27f-view-6bbc07a96dd2');
-assert($lock->frameworkId() === 'ui-9a0a28ddd5c5');
-assert($lock->packageIds() === ['chart' => 'chart-105ea59b8819', 'admin' => 'admin-5e9efe2d552a', 'editor' => 'editor-a339b751a27f', 'view' => 'view-6bbc07a96dd2']);
+assert($lock->pairId() === 'ui-4ee366c126dc-chart-105ea59b8819-admin-5e9efe2d552a-editor-a339b751a27f-view-d0581b49e665');
+assert($lock->frameworkId() === 'ui-4ee366c126dc');
+assert($lock->packageIds() === ['chart' => 'chart-105ea59b8819', 'admin' => 'admin-5e9efe2d552a', 'editor' => 'editor-a339b751a27f', 'view' => 'view-d0581b49e665']);
 // Chart is built over ui-078a4b4c6f6e; it carries a pair range checked over the pinned pair (SIMAI Framework decision 2026-11-09).
 assert($lock->package('chart')['requires_framework'] === 'ui-078a4b4c6f6e');
 assert($lock->package('chart')['pair_range']['checked_over'] === $lock->frameworkId() && $lock->package('chart')['pair_range']['asset'] === 'pair-range.json');
@@ -34,7 +34,7 @@ assert($lock->packageReleaseRepository('admin') === 'simai/ui-admin');
 assert($lock->component('sf-admin-menu')['package'] === 'admin' && $lock->component('sf-admin-menu')['source'] === 'admin/smart/admin-menu');
 // The Editor set (sf-editor left Pro with pro-cfaab360bb39) is built from package/ of simai/ui-editor and released
 // there; the Editor set 1.12.0 is built over ui-a3ed606b08dc (GB32) and carries its pair range checked over the pinned pair
-// (ui-9a0a28ddd5c5). The storage page editor hosts sf-editor from it.
+// (ui-4ee366c126dc). The storage page editor hosts sf-editor from it.
 assert($lock->package('editor')['requires_framework'] === 'ui-a3ed606b08dc');
 assert($lock->package('editor')['pair_range']['checked_over'] === $lock->frameworkId() && $lock->package('editor')['pair_range']['asset'] === 'pair-range.json');
 assert($lock->package('editor')['repository'] === 'simai/ui-editor' && $lock->package('editor')['package_path'] === 'package');
@@ -44,7 +44,7 @@ assert($lock->component('sf-editor')['package'] === 'editor' && $lock->component
     && $lock->component('sf-editor')['css'] === 'editor/smart/editor/css/editor.min.css');
 assert($lock->packageLicence('editor') === ['ref' => 'PolyForm-Small-Business-1.0.0 OR PolyForm-Noncommercial-1.0.0 OR LicenseRef-SIMAI-Commercial', 'tier' => 'bundled-larena']);
 assert($lock->packageLicence('view') === ['ref' => 'PolyForm-Small-Business-1.0.0 OR PolyForm-Noncommercial-1.0.0 OR LicenseRef-SIMAI-Commercial', 'tier' => 'bundled-larena']);
-assert($lock->bundleId() === 'ui-9a0a28ddd5c5-chart-105ea59b8819-admin-5e9efe2d552a-editor-a339b751a27f-view-6bbc07a96dd2-registry-f6e2accf-exact-git-tree-v2');
+assert($lock->bundleId() === 'ui-4ee366c126dc-chart-105ea59b8819-admin-5e9efe2d552a-editor-a339b751a27f-view-d0581b49e665-registry-abb2fa0b-exact-git-tree-v2');
 assert($lock->uiBase() === 'ui/distr/' && $lock->smartBase() === 'ui/distr/smart/');
 assert($lock->packageBases() === ['chart' => 'chart/smart/', 'admin' => 'admin/smart/', 'editor' => 'editor/smart/', 'view' => 'view/smart/']);
 assert($lock->bootPackagesScript('/b/') === '{chart:{base:"\/b\/chart\/smart\/"},admin:{base:"\/b\/admin\/smart\/"},editor:{base:"\/b\/editor\/smart\/"},view:{base:"\/b\/view\/smart\/"}}');
@@ -55,7 +55,7 @@ assert($lock->publicationProfile() === 'exact-git-tree-v2');
 $registry = $lock->frameworkRegistry();
 assert(($registry['schema_id'] ?? null) === 'simai.framework.contract-registry');
 assert(($registry['compatibility_id'] ?? null) === $lock->frameworkId());
-assert(($registry['file_sha256'] ?? null) === 'f6e2accf41e29c3de2cf8a035a7c2aae3ce8f5c4fa6a0a81472528fae27b62c7');
+assert(($registry['file_sha256'] ?? null) === 'abb2fa0b44b0d610836b84bc2b9114e123c688e38ee536c09fb284cc377d136d');
 
 // The lock file is written in the current shape: packages, no top-level larena slot, no boot.larena_base.
 $file = json_decode((string) file_get_contents(dirname(__DIR__, 2) . '/resources/sf/runtime-lock.json'), true, 512, JSON_THROW_ON_ERROR);
@@ -77,10 +77,10 @@ assert($expectation['bundle_id'] === $lock->bundleId());
 assert($expectation['publication_profile'] === $lock->publicationProfile());
 assert($expectation['sources'] === [
     [
-        'commit' => '9a0a28ddd5c5aa67036f9163c217807adf1a8074',
+        'commit' => '4ee366c126dc6a117ec750d820c68fe36dae56ee',
         'tree' => 'distr',
         'mount' => 'ui',
-        'archive_sha256' => '67dd28d37878056e176864d7b474ae3094f068443360909df482553cda826e3f',
+        'archive_sha256' => '3c71ab63edef43ecf306bb2fafb774f2d2f1245fdfd4df0b916074a90937bec0',
         'files' => 19351,
     ],
     [
@@ -105,17 +105,17 @@ assert($expectation['sources'] === [
         'files' => 37,
     ],
     [
-        'commit' => '6bbc07a96dd2d499847459791ce6c7c11e3c0495',
+        'commit' => 'd0581b49e665dce2675635a61da276b14d0540cb',
         'tree' => 'smart',
         'mount' => 'view',
-        'archive_sha256' => '9d4b0184db7d09f1413073ace9d9e764fcad279c0d9b8aa818b07853ae8154a1',
+        'archive_sha256' => '6fde898c9c45b852aa4b22133c56a567c48380ab1c69a90ff590bceb18532937',
         'files' => 262,
     ],
     [
-        'commit' => 'e00625ef616858b5ee6efccf81972ea30a9d7751',
+        'commit' => '3f5aafcd095a5d389da87d732563b1885171dfd8',
         'tree' => 'contracts/generated',
         'mount' => 'contract',
-        'archive_sha256' => '507f95ee9aaa2d156dd0002c622eb7c8e7df1ac3aa4ecc497cb34ce5d94ec9a1',
+        'archive_sha256' => '4647735658737f7c11c1d138fa9f1dfd5e41aaadb62591cfc47e953a2c17b2db',
         'files' => 2,
     ],
 ]);
@@ -167,10 +167,10 @@ assert($sources[3]['repository'] === '/tmp/package-editor.tar' && $sources[3]['m
 assert($sources[4]['repository'] === '/tmp/package-view.tar' && $sources[4]['mount'] === 'view');
 assert($sources[5] === [
     'repository' => '/tmp/ui',
-    'commit' => 'e00625ef616858b5ee6efccf81972ea30a9d7751',
+    'commit' => '3f5aafcd095a5d389da87d732563b1885171dfd8',
     'tree' => 'contracts/generated',
     'mount' => 'contract',
-    'sha256' => '507f95ee9aaa2d156dd0002c622eb7c8e7df1ac3aa4ecc497cb34ce5d94ec9a1',
+    'sha256' => '4647735658737f7c11c1d138fa9f1dfd5e41aaadb62591cfc47e953a2c17b2db',
 ]);
 
 $rejected = static function (array $data): bool {
@@ -492,9 +492,9 @@ $proAlone = $proOnly;
 unset($proAlone['packages']['admin']);
 $proAlone['boot']['sets'] = ['view'];
 $proAlone['components'] = array_filter($proAlone['components'], static fn (array $component): bool => $component['package'] !== 'admin');
-assert($two->pairId() === 'ui-9a0a28ddd5c5-admin-0123456789ab-view-6bbc07a96dd2');
-assert($two->bundleId() === 'ui-9a0a28ddd5c5-admin-0123456789ab-view-6bbc07a96dd2-registry-f6e2accf-exact-git-tree-v2');
-assert($two->packageIds() === ['admin' => 'admin-0123456789ab', 'view' => 'view-6bbc07a96dd2']);
+assert($two->pairId() === 'ui-4ee366c126dc-admin-0123456789ab-view-d0581b49e665');
+assert($two->bundleId() === 'ui-4ee366c126dc-admin-0123456789ab-view-d0581b49e665-registry-abb2fa0b-exact-git-tree-v2');
+assert($two->packageIds() === ['admin' => 'admin-0123456789ab', 'view' => 'view-d0581b49e665']);
 assert($two->packageBases() === ['admin' => 'admin/smart/', 'view' => 'view/smart/']);
 assert($two->packageLicence('admin') === ['ref' => 'LicenseRef-SIMAI-Pro', 'tier' => 'bundled-larena']);
 // The boot config declares every pinned package, in lock order.
@@ -555,8 +555,8 @@ $withChart = static function (array $current): array {
 // Adding the set to the lock's view alone gives view and chart; in the pinned order (Chart, the Admin set, the
 // Editor set, then the View set) with the pinned Admin and Editor sets they give the pinned pair.
 $chartLock = FrontendRuntimeLock::fromArray($withChart($proAlone));
-assert($chartLock->pairId() === 'ui-9a0a28ddd5c5-view-6bbc07a96dd2-chart-105ea59b8819');
-assert($chartLock->packageIds() === ['view' => 'view-6bbc07a96dd2', 'chart' => 'chart-105ea59b8819']);
+assert($chartLock->pairId() === 'ui-4ee366c126dc-view-d0581b49e665-chart-105ea59b8819');
+assert($chartLock->packageIds() === ['view' => 'view-d0581b49e665', 'chart' => 'chart-105ea59b8819']);
 assert($chartLock->packageReleaseRepository('chart') === 'simai/ui-chart');
 assert($chartLock->packageBases() === ['view' => 'view/smart/', 'chart' => 'chart/smart/']);
 assert(array_column($chartLock->publicationExpectation()['sources'], 'mount') === ['ui', 'view', 'chart', 'contract']);
