@@ -264,6 +264,22 @@ test('column settings answers reach the data view as they are, and the Storage l
     assert.equal(cms.view.query.saved_view_id, undefined, 'the Larena CMS list keeps its own behaviour');
 });
 
+test('«All records» leaves the open view, so a column change made there is not sent as one of a view', async () => {
+    const mine = 'saved-view-aaaaaaaaaaaaaaaaaaaaaaaa';
+    const answered = (...keys) => ({answer: 'applied', data: {columns: [], total: 0, records: [], saved_views: keys.map((key) => ({key}))}});
+    const h = await harness(answered(mine), {openViewInQuery: true});
+    await h.view.port.raise('view.open', {key: mine}, {});
+    assert.equal(h.view.query.saved_view_id, mine);
+    await h.view.port.raise('view.open', {key: 'default'}, {});
+    assert.equal(h.view.query.saved_view_id, undefined);
+    await h.view.port.raise('settings.save_personal', {columnSettings: {}, base_revision: 1}, {});
+    assert.equal(Object.hasOwn(JSON.parse(h.calls[2].options.body).payload, 'saved_view_id'), false);
+    // A kept view that bears this key is a view as any other.
+    const named = await harness(answered('default'), {openViewInQuery: true});
+    await named.view.port.raise('view.open', {key: 'default'}, {});
+    assert.equal(named.view.query.saved_view_id, 'default');
+});
+
 test('a linked value of a cell opens its record without asking the host port, and a foreign address is refused', async () => {
     const h = await harness({answer: 'applied'});
     // No record panel on the page: the record opens as a page, and the host port is not asked.

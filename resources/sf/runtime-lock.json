@@ -2,20 +2,20 @@
   "schema": "larena.ui.frontend_runtime_lock",
   "schema_version": 6,
   "runtime": "simai-framework",
-  "pair_id": "ui-9a0a28ddd5c5-chart-105ea59b8819-admin-5e9efe2d552a-editor-a339b751a27f-view-6bbc07a96dd2",
-  "bundle_id": "ui-9a0a28ddd5c5-chart-105ea59b8819-admin-5e9efe2d552a-editor-a339b751a27f-view-6bbc07a96dd2-registry-f6e2accf-exact-git-tree-v2",
+  "pair_id": "ui-4ee366c126dc-chart-105ea59b8819-admin-5e9efe2d552a-editor-a339b751a27f-view-d0581b49e665",
+  "bundle_id": "ui-4ee366c126dc-chart-105ea59b8819-admin-5e9efe2d552a-editor-a339b751a27f-view-d0581b49e665-registry-abb2fa0b-exact-git-tree-v2",
   "publication_profile": "exact-git-tree-v2",
   "tag": null,
   "ui": {
-    "release": "ui-9a0a28ddd5c5",
+    "release": "ui-4ee366c126dc",
     "repository": "simai/ui",
     "tag": null,
-    "commit": "9a0a28ddd5c5aa67036f9163c217807adf1a8074",
+    "commit": "4ee366c126dc6a117ec750d820c68fe36dae56ee",
     "tree": "distr",
     "mount": "ui",
-    "sha256": "67dd28d37878056e176864d7b474ae3094f068443360909df482553cda826e3f",
+    "sha256": "3c71ab63edef43ecf306bb2fafb774f2d2f1245fdfd4df0b916074a90937bec0",
     "files": 19351,
-    "source_revision": "995bf089c5ead706d0935f9d2ff10d5cb6e49d90"
+    "source_revision": "bc1b9cc0c3954e774dfe46ba97dfcd4c768284f9"
   },
   "packages": {
     "chart": {
@@ -46,7 +46,7 @@
       },
       "pair_range": {
         "asset": "pair-range.json",
-        "checked_over": "ui-9a0a28ddd5c5",
+        "checked_over": "ui-4ee366c126dc",
         "interface_sha256": "6e00fdc13974c16668e4fa68410488f51f31b13bff4b1321174c781f370e6e58",
         "sha256": "74bafa5b5f061393f20b36bc704a10a96f9490c93c96f70cef9702db4a9d9a32"
       }
@@ -79,7 +79,7 @@
       },
       "pair_range": {
         "asset": "pair-range.json",
-        "checked_over": "ui-9a0a28ddd5c5",
+        "checked_over": "ui-4ee366c126dc",
         "interface_sha256": "5e5c4e9d5cd064f35325a87187764bce7bfb56860c468cb590dfb8339dc3f072",
         "sha256": "15add9fe35cb5a146c1437d713448b8881af5cd728b9b87dc4ac28db17921077"
       }
@@ -112,23 +112,23 @@
       },
       "pair_range": {
         "asset": "pair-range.json",
-        "checked_over": "ui-9a0a28ddd5c5",
+        "checked_over": "ui-4ee366c126dc",
         "interface_sha256": "21a168e709344a8b322d6e62c723a4f394fb635abbef76787f71e60973586331",
         "sha256": "b367a2e646bb0dd62dd17b5f4f6526f8159687f858ae951cc5b6344bfdce07bd"
       }
     },
     "view": {
-      "release": "view-6bbc07a96dd2",
+      "release": "view-d0581b49e665",
       "repository": "simai/ui-view",
       "tag": null,
-      "commit": "6bbc07a96dd2d499847459791ce6c7c11e3c0495",
+      "commit": "d0581b49e665dce2675635a61da276b14d0540cb",
       "tree": "smart",
       "mount": "view",
-      "sha256": "9d4b0184db7d09f1413073ace9d9e764fcad279c0d9b8aa818b07853ae8154a1",
+      "sha256": "6fde898c9c45b852aa4b22133c56a567c48380ab1c69a90ff590bceb18532937",
       "files": 262,
       "requires_framework": "ui-1528362d8563",
       "package_path": "package",
-      "package_tree": "982d4381461fe62f8a470955957d2cafa428d77d",
+      "package_tree": "e5ee59d9b02ceb82a8d815d5257c48051a7ab8cb",
       "framework_source": {
         "repository": "simai/ui-source",
         "revision": "b11f57eed8f581ab77a58972bf6594d54d13361d"
@@ -137,39 +137,39 @@
         "repository": "simai/ui-builder",
         "revision": "58fc73027f3b40a9f6fcc82f67e89542e4f1fb05"
       },
-      "manifest_sha256": "69a429d5dfa238f4dcb1cd8c25f75710bb02dadb4d6b669d527bc47720665ac4",
-      "receipt_sha256": "aa53e9e5bed1e0aa6a56d5493d901841d89252969280f7bba83632bbd235b3a0",
+      "manifest_sha256": "52c92a5be471cd448d6d3711568a313e7cd6b2b14a0b64d7b7c57b18a05fe003",
+      "receipt_sha256": "b11ba48cc45ee8344a11ba1605d21d846b8446cc046fa79b8904afcd14de1bfe",
       "licence": {
         "ref": "PolyForm-Small-Business-1.0.0 OR PolyForm-Noncommercial-1.0.0 OR LicenseRef-SIMAI-Commercial",
         "tier": "bundled-larena"
       },
       "pair_range": {
         "asset": "pair-range.json",
-        "checked_over": "ui-9a0a28ddd5c5",
-        "interface_sha256": "331a482a776cd5a2b42755de2a3739ab084e0eae8e201a8aa2f036d126a1d086",
-        "sha256": "9661aee7dedf0d0362492c5321ec5b3e8744529ab86f104b2f46c4938b415996"
+        "checked_over": "ui-4ee366c126dc",
+        "interface_sha256": "ba49809cbc3729eeb292ade5b2c439eee6352908133aa391b7f1179d9091c244",
+        "sha256": "f4df382e69cd2381c346b08a8b3fd5f5f791d699aa7f8dceada8f142953f1e18"
       }
     }
   },
   "framework_registry": {
     "schema_id": "simai.framework.contract-registry",
-    "compatibility_id": "ui-9a0a28ddd5c5",
+    "compatibility_id": "ui-4ee366c126dc",
     "profile": "plain-assets-v1",
     "relative_path": "contract/contracts/generated/framework-contract-registry.json",
-    "file_sha256": "f6e2accf41e29c3de2cf8a035a7c2aae3ce8f5c4fa6a0a81472528fae27b62c7",
+    "file_sha256": "abb2fa0b44b0d610836b84bc2b9114e123c688e38ee536c09fb284cc377d136d",
     "source": {
       "tag": null,
-      "commit": "e00625ef616858b5ee6efccf81972ea30a9d7751",
+      "commit": "3f5aafcd095a5d389da87d732563b1885171dfd8",
       "tree": "contracts/generated",
       "mount": "contract",
-      "sha256": "507f95ee9aaa2d156dd0002c622eb7c8e7df1ac3aa4ecc497cb34ce5d94ec9a1",
+      "sha256": "4647735658737f7c11c1d138fa9f1dfd5e41aaadb62591cfc47e953a2c17b2db",
       "files": 2,
-      "tree_oid": "25ef4c1fce0f9fa9b4646bd19fcacde5fa667ed7"
+      "tree_oid": "7f4d2d3c243052948a3eddcdae4fcde12c3bdc7e"
     },
     "documentation_source": {
       "schema": "docara.documentation_source.v1",
       "relative_path": "contract/contracts/generated/documentation-source.json",
-      "file_sha256": "fe54de552da9519d7ca93ac9e951a2bbce9eebf0ea43916dadfcf2805fba5738"
+      "file_sha256": "deb210debf6661d0b6982acc3cdf3b45b4bbd5cd66d36a157c3d674e7f1a5133"
     }
   },
   "boot": {
@@ -4074,6 +4074,7 @@
         "sf-button",
         "sf-button-icon",
         "sf-checkbox",
+        "sf-empty-state",
         "sf-icon",
         "sf-menu-context",
         "sf-progress-scale",
@@ -4103,6 +4104,7 @@
         "moves",
         "actions",
         "selected",
+        "empty-context",
         "id",
         "class"
       ],
@@ -4112,7 +4114,8 @@
         "options": "object",
         "moves": "object",
         "actions": "list",
-        "selected": "list"
+        "selected": "list",
+        "empty-context": "object"
       },
       "package": "view"
     },
@@ -4183,6 +4186,7 @@
         "sf-button",
         "sf-button-icon",
         "sf-checkbox",
+        "sf-empty-state",
         "sf-icon",
         "sf-input-date",
         "sf-menu-context",
@@ -4220,6 +4224,7 @@
         "rules",
         "actions",
         "selected",
+        "empty-context",
         "id",
         "class"
       ],
@@ -4230,7 +4235,8 @@
         "options": "object",
         "rules": "list",
         "actions": "list",
-        "selected": "list"
+        "selected": "list",
+        "empty-context": "object"
       },
       "package": "view"
     }
