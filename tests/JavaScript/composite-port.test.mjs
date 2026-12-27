@@ -6,7 +6,7 @@ import fs from 'node:fs';
 const source = fs.readFileSync(new URL('../../resources/js/sf-runtime-bridge.js', import.meta.url), 'utf8');
 const tick = () => new Promise(resolve => setImmediate(resolve));
 
-async function harness(data, {bulkAll = false, storageWorkbench = false, openViewInQuery = false, island = null, early = null, panel = null} = {}) {
+async function harness(data, {bulkAll = false, storageWorkbench = false, openViewInQuery = false, island = null, early = null, panel = null, capabilities = null, head = null, start = {}} = {}) {
     const calls = [];
     const surface = {hidden: true};
     const legacy = {open: true};
@@ -17,7 +17,7 @@ async function harness(data, {bulkAll = false, storageWorkbench = false, openVie
         setAttribute(name, value) { this.attributes[name] = value; },
         querySelector(selector) { return selector === '.sf-badge-text' ? badgeText : null; }};
     const records = {dataset: {larenaFilterFields: JSON.stringify([{key: 'owner', label: 'Owner', filter: {control: 'entity-multi-select'}}]),
-        larenaPortCapabilities: JSON.stringify(storageWorkbench ? [] : ['saved-views', 'row-actions']),
+        larenaPortCapabilities: JSON.stringify(capabilities ?? (storageWorkbench ? [] : ['saved-views', 'row-actions'])),
         larenaRowRevisions: '{}', larenaMatchedCount: '0', larenaBulkAll: bulkAll ? '1' : '',
         larenaStorageWorkbenchComposite: storageWorkbench ? '1' : '', larenaOpenViewInQuery: openViewInQuery ? '1' : ''},
     querySelector: selector => selector === '[data-larena-composite-surface]' ? surface : null,
@@ -28,7 +28,7 @@ async function harness(data, {bulkAll = false, storageWorkbench = false, openVie
         filters: {value: '{}'}, search: {value: ''}, sort_field: {value: ''}, per_page: {value: '20'},
         include_archived: {value: '1'}};
     const form = {dataset: {larenaPortUrl: storageWorkbench ? '/admin/storage-workbench/port' : '/admin/cms/port', larenaPreferencesCsrf: 'csrf',
-        larenaPaginationQuery: JSON.stringify({page: 1, per_page: 20, search: 'needle', sort_field: 'owner', sort_direction: 'desc'})},
+        larenaPaginationQuery: JSON.stringify({page: 1, per_page: 20, search: 'needle', sort_field: 'owner', sort_direction: 'desc', ...start})},
     querySelector: selector => ({'[name="scope_ref"]': inputs.scope_ref,
         '[name="structure_id"]': inputs.structure_id})[selector] ?? null,
     elements: {namedItem: name => inputs[name] ?? null}};
@@ -38,6 +38,7 @@ async function harness(data, {bulkAll = false, storageWorkbench = false, openVie
         children: island ? [{localName: 'script', hasAttribute: (name) => name === 'data-sf-port', textContent: JSON.stringify(island)}] : [],
         closest: selector => selector === 'form[data-larena-dataview-query]' ? form
         : selector === '[data-larena-row-revisions]' ? records : null,
+    getAttribute: name => name === 'head' ? head : null,
     listeners: {}, addEventListener(type, listener) { this.listeners[type] = listener; },
     setHostPort(port) { this.port = port; }};
     const document = {readyState: 'complete', documentElement: {dataset: {}},
@@ -555,4 +556,40 @@ test('several records asked to open end the wait for a record asked before them'
     assert.equal(h.timers[0].cleared, true, 'the wait for record-1 is over');
     h.timers[0].run();
     assert.deepEqual(h.assigned, [], 'record-1\'s address is not followed');
+});
+
+const KEEPS = {capabilities: ['saved-views', 'personal-column-settings', 'saved-filters'], openViewInQuery: true, head: 'list'};
+const plain = (value) => JSON.parse(JSON.stringify(value));
+const listed = (saved_filter, filters, more = {}) => ({answer: 'applied', data: {columns: [{key: 'owner'}], total: 1, saved_views: [{key: 'saved-view-1', level: 'personal'}],
+    records: [{id: 'record-1', revision: 3, actions: [], display_values: {owner: 'Alice'}}], echo: {filters_chosen: ['owner'], filters, saved_filter}, ...more}});
+
+test('a list opened by its address says which saved filter is open, or that none is', async () => {
+    const none = await harness({answer: 'applied'}, {...KEEPS, start: {saved_filter: null, filters_chosen: ['owner']}});
+    assert.equal(none.view.query.saved_filter, null);
+    assert.deepEqual(plain(none.view.query.filters_chosen), ['owner']);
+    assert.ok(!('saved_filter' in (await harness({answer: 'applied'}, KEEPS)).view.query), 'the port may open the default one');
+});
+
+test('a view opens over the conditions on screen; «All records» is offered in the list head and is no stored view', async () => {
+    const filters = {owner: {operator: 'eq', value: 'user:7'}};
+    const h = await harness(listed('v1', filters), KEEPS);
+    h.view.query = {filters, filters_chosen: ['owner'], saved_filter: 'v1', search: 'acme', page: 4, saved_view_id: 'saved-view-1'};
+    const answer = await h.view.port.raise('view.open', {key: 'default'}, {});
+    assert.deepEqual(JSON.parse(h.calls[0].options.body).payload, {key: 'default', query: {filters, saved_filter: 'v1', search: 'acme', filters_chosen: ['owner']}});
+    assert.deepEqual(plain(answer.data.saved_views.map(view => [view.key, view.level])), [['default', 'system'], ['saved-view-1', 'personal']]);
+    assert.ok(!('saved_view_id' in h.view.query), 'the list without a view');
+    const other = await harness(listed(null, {}), {openViewInQuery: true});
+    const without = await other.view.port.raise('view.open', {key: 'saved-view-1'}, {});
+    assert.deepEqual(JSON.parse(other.calls[0].options.body).payload, {key: 'saved-view-1'}, 'as before without saved filters');
+    assert.equal(without.data.saved_views.length, 1);
+});
+
+test('a saved record is read again under the default filter the port opened the list with', async () => {
+    const filters = {owner: {operator: 'eq', value: 'user:7'}};
+    const h = await harness(() => listed('v1', filters), KEEPS);
+    h.view.updateRecord = () => true;
+    await h.view.port.raise('query.change', {sequence: 1, reason: 'host-connected', query: {filters: {}, search: '', page: 1, per_page: 20}}, {});
+    assert.equal(await h.view.larenaRefreshRecord('record-1'), true);
+    const asked = JSON.parse(h.calls.at(-1).options.body).payload.query;
+    assert.deepEqual([asked.saved_filter, asked.filters], ['v1', filters]);
 });

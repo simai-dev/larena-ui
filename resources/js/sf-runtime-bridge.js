@@ -622,6 +622,10 @@
     if (field('include_deleted')?.value === '1') current.include_deleted = true;
     if (storageWorkbench && field('include_archived')?.value === '1') current.include_archived = true;
     if (field('loaded_saved_view_id')?.value) current.saved_view_id = field('loaded_saved_view_id').value;
+    // A list with the person's saved filters opened by its address says which one is open (none, for conditions that
+    // came with the address), so the person's default one does not take their place.
+    if (Object.hasOwn(page, 'saved_filter')) current.saved_filter = page.saved_filter;
+    if (Array.isArray(page.filters_chosen)) current.filters_chosen = page.filters_chosen;
     view.query = current;
     var table = view.table;
     if (view.pagination && records.dataset.larenaBulkAll === '1') {
@@ -746,6 +750,17 @@
       return {ticket: undefined, current: function () { return own === latestRecordAsk; }};
     };
     var permissions = parse(records.dataset.larenaPortCapabilities || '[]', []);
+    var keepsFilters = Array.isArray(permissions) && permissions.includes('saved-filters');
+    // The list head names the view on screen, and takes the first saved one for it when none is open. The list without
+    // a view is one of them there: «All records», which is not stored.
+    var withAllRecords = function (answer) {
+      var views = answer?.data?.saved_views;
+      if (view.getAttribute?.('head') !== 'list' || !Array.isArray(views)
+        || views.some(function (entry) { return entry?.key === 'default'; })) return answer;
+      var label = document.querySelector?.('[data-larena-all-records]')?.dataset?.larenaAllRecords || 'All records';
+      return {...answer, data: {...answer.data, saved_views: [{key: 'default', label: label, level: 'system', default: true, revision: 0,
+        query: {filters: {}, search: '', sort: []}, roles: {}, layout: {columns: []}, settings: {}, data: {}}].concat(views)}};
+    };
     var shownRecords = [];
     // The query of the shown rows; "Show more" appends the next pages of the same query.
     var listQuery = current;
@@ -842,6 +857,11 @@
         if (saveForAll && saveForAll.key === payload?.key && saveForAll.shared) sent.target = 'shared';
         saveForAll = null;
       }
+      // A view keeps how to show, not what: the conditions on screen and the open saved filter go along with it.
+      if (intent === 'view.open' && keepsFilters) {
+        sent.query = {filters: view.query?.filters || {}, saved_filter: view.query?.saved_filter ?? null, search: view.query?.search || ''};
+        if (Array.isArray(view.query?.filters_chosen)) sent.query.filters_chosen = view.query.filters_chosen;
+      }
       // While a saved view is open in such a list, a column change is saved into that view.
       if (openViewInQuery && intent === 'settings.save_personal' && typeof view.query?.saved_view_id === 'string') {
         sent.saved_view_id = view.query.saved_view_id;
@@ -869,7 +889,11 @@
             // The data view adds the rows of "Show more" under the shown ones; the revisions of
             // every shown row stay known, so a bulk action on earlier rows still checks them.
             shownRecords = payload?.reason === 'show-more' ? shownRecords.concat(answer.data.records) : answer.data.records;
-            if (payload?.reason !== 'show-more' && payload?.query) listQuery = payload.query;
+            if (payload?.reason !== 'show-more' && payload?.query) {
+              // The host may have opened the list with the person's default saved filter: the rows are that filter's.
+              var filtered = answer.data.echo?.saved_filter != null;
+              listQuery = filtered ? {...payload.query, saved_filter: answer.data.echo.saved_filter, filters: answer.data.echo.filters || {}} : payload.query;
+            }
             records.dataset.larenaRowRevisions = JSON.stringify(Object.fromEntries(shownRecords.map(function (row) {
               return [row.id, row.revision];
             })));
@@ -909,7 +933,7 @@
             navigateRecord('', 'create', item && typeof item.structure_id === 'string' ? item.structure_id : null, recordAsk.ticket);
           }
         }
-        return answer;
+        return withAllRecords(answer);
       } catch (error) {
         if (options?.signal?.aborted) throw error;
         if (openedId && askedLast() && openWatch?.id === openedId) followRecordAddress(openedId, 'the port did not answer: ' + (error?.message || 'port_unavailable'));
