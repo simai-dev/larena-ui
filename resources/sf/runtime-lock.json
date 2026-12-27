@@ -2,8 +2,8 @@
   "schema": "larena.ui.frontend_runtime_lock",
   "schema_version": 6,
   "runtime": "simai-framework",
-  "pair_id": "ui-4ee366c126dc-chart-105ea59b8819-admin-5e9efe2d552a-editor-a339b751a27f-view-d0581b49e665",
-  "bundle_id": "ui-4ee366c126dc-chart-105ea59b8819-admin-5e9efe2d552a-editor-a339b751a27f-view-d0581b49e665-registry-abb2fa0b-exact-git-tree-v2",
+  "pair_id": "ui-4ee366c126dc-chart-105ea59b8819-admin-5e9efe2d552a-editor-a339b751a27f-view-24e6695ce876",
+  "bundle_id": "ui-4ee366c126dc-chart-105ea59b8819-admin-5e9efe2d552a-editor-a339b751a27f-view-24e6695ce876-registry-abb2fa0b-exact-git-tree-v2",
   "publication_profile": "exact-git-tree-v2",
   "tag": null,
   "ui": {
@@ -118,17 +118,17 @@
       }
     },
     "view": {
-      "release": "view-d0581b49e665",
+      "release": "view-24e6695ce876",
       "repository": "simai/ui-view",
       "tag": null,
-      "commit": "d0581b49e665dce2675635a61da276b14d0540cb",
+      "commit": "24e6695ce876ef0688becccfdc7ab126db7e9a13",
       "tree": "smart",
       "mount": "view",
-      "sha256": "6fde898c9c45b852aa4b22133c56a567c48380ab1c69a90ff590bceb18532937",
+      "sha256": "13dbf75c1505f40d5baa4be817f9c6a7a8e42b82634ce043912c2e0a019d00a3",
       "files": 262,
       "requires_framework": "ui-1528362d8563",
       "package_path": "package",
-      "package_tree": "e5ee59d9b02ceb82a8d815d5257c48051a7ab8cb",
+      "package_tree": "70aa034d1c4bd259543ffd0d86b0580026b87cda",
       "framework_source": {
         "repository": "simai/ui-source",
         "revision": "b11f57eed8f581ab77a58972bf6594d54d13361d"
@@ -137,8 +137,8 @@
         "repository": "simai/ui-builder",
         "revision": "58fc73027f3b40a9f6fcc82f67e89542e4f1fb05"
       },
-      "manifest_sha256": "52c92a5be471cd448d6d3711568a313e7cd6b2b14a0b64d7b7c57b18a05fe003",
-      "receipt_sha256": "b11ba48cc45ee8344a11ba1605d21d846b8446cc046fa79b8904afcd14de1bfe",
+      "manifest_sha256": "10320988ac76556b05bd1f3617acdc99c7465e5f0966cd8650a5dcc6475e36a0",
+      "receipt_sha256": "6fc648cdb5fdfcb8ee3c518785614aad4ff5c9aee967e9dc7ce8f926b7ccf159",
       "licence": {
         "ref": "PolyForm-Small-Business-1.0.0 OR PolyForm-Noncommercial-1.0.0 OR LicenseRef-SIMAI-Commercial",
         "tier": "bundled-larena"
@@ -147,7 +147,7 @@
         "asset": "pair-range.json",
         "checked_over": "ui-4ee366c126dc",
         "interface_sha256": "ba49809cbc3729eeb292ade5b2c439eee6352908133aa391b7f1179d9091c244",
-        "sha256": "f4df382e69cd2381c346b08a8b3fd5f5f791d699aa7f8dceada8f142953f1e18"
+        "sha256": "bbe0ca14bbcdd84d52937890724519133b6d034759c7b3050421a1aaa94d5d4e"
       }
     }
   },
