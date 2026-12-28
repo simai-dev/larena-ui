@@ -9,9 +9,9 @@ use Larena\Ui\Frontend\SourceBackedComponentRegistry;
 
 $lock = FrontendRuntimeLock::bundled();
 assert($lock->tag() === null);
-assert($lock->pairId() === 'ui-4ee366c126dc-chart-105ea59b8819-admin-5e9efe2d552a-editor-a339b751a27f-view-24e6695ce876');
+assert($lock->pairId() === 'ui-788a14cf6965-chart-105ea59b8819-admin-5e9efe2d552a-editor-a339b751a27f-view-24e6695ce876');
 assert(str_starts_with($lock->pairId(), 'ui-'));
-assert($lock->toArray()['ui']['commit'] === '4ee366c126dc6a117ec750d820c68fe36dae56ee');
+assert($lock->toArray()['ui']['commit'] === '788a14cf6965010225696c1672be695d0e3db13f');
 assert($lock->package('view')['commit'] === '24e6695ce876ef0688becccfdc7ab126db7e9a13');
 
 $registry = SourceBackedComponentRegistry::bundled();
