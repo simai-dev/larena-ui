@@ -2,20 +2,20 @@
   "schema": "larena.ui.frontend_runtime_lock",
   "schema_version": 6,
   "runtime": "simai-framework",
-  "pair_id": "ui-4ee366c126dc-chart-105ea59b8819-admin-5e9efe2d552a-editor-a339b751a27f-view-24e6695ce876",
-  "bundle_id": "ui-4ee366c126dc-chart-105ea59b8819-admin-5e9efe2d552a-editor-a339b751a27f-view-24e6695ce876-registry-abb2fa0b-exact-git-tree-v2",
+  "pair_id": "ui-788a14cf6965-chart-105ea59b8819-admin-5e9efe2d552a-editor-a339b751a27f-view-24e6695ce876",
+  "bundle_id": "ui-788a14cf6965-chart-105ea59b8819-admin-5e9efe2d552a-editor-a339b751a27f-view-24e6695ce876-registry-dec9805b-exact-git-tree-v2",
   "publication_profile": "exact-git-tree-v2",
   "tag": null,
   "ui": {
-    "release": "ui-4ee366c126dc",
+    "release": "ui-788a14cf6965",
     "repository": "simai/ui",
     "tag": null,
-    "commit": "4ee366c126dc6a117ec750d820c68fe36dae56ee",
+    "commit": "788a14cf6965010225696c1672be695d0e3db13f",
     "tree": "distr",
     "mount": "ui",
-    "sha256": "3c71ab63edef43ecf306bb2fafb774f2d2f1245fdfd4df0b916074a90937bec0",
-    "files": 19351,
-    "source_revision": "bc1b9cc0c3954e774dfe46ba97dfcd4c768284f9"
+    "sha256": "c73071f093f87f14c621ed99a187569367954150b5bfd594134ee3b9d7f0fe0e",
+    "files": 19695,
+    "source_revision": "4223d533b2d870e34c94e49664b1e5c54d1f5afb"
   },
   "packages": {
     "chart": {
@@ -46,7 +46,7 @@
       },
       "pair_range": {
         "asset": "pair-range.json",
-        "checked_over": "ui-4ee366c126dc",
+        "checked_over": "ui-788a14cf6965",
         "interface_sha256": "6e00fdc13974c16668e4fa68410488f51f31b13bff4b1321174c781f370e6e58",
         "sha256": "74bafa5b5f061393f20b36bc704a10a96f9490c93c96f70cef9702db4a9d9a32"
       }
@@ -79,7 +79,7 @@
       },
       "pair_range": {
         "asset": "pair-range.json",
-        "checked_over": "ui-4ee366c126dc",
+        "checked_over": "ui-788a14cf6965",
         "interface_sha256": "5e5c4e9d5cd064f35325a87187764bce7bfb56860c468cb590dfb8339dc3f072",
         "sha256": "15add9fe35cb5a146c1437d713448b8881af5cd728b9b87dc4ac28db17921077"
       }
@@ -112,7 +112,7 @@
       },
       "pair_range": {
         "asset": "pair-range.json",
-        "checked_over": "ui-4ee366c126dc",
+        "checked_over": "ui-788a14cf6965",
         "interface_sha256": "21a168e709344a8b322d6e62c723a4f394fb635abbef76787f71e60973586331",
         "sha256": "b367a2e646bb0dd62dd17b5f4f6526f8159687f858ae951cc5b6344bfdce07bd"
       }
@@ -145,7 +145,7 @@
       },
       "pair_range": {
         "asset": "pair-range.json",
-        "checked_over": "ui-4ee366c126dc",
+        "checked_over": "ui-788a14cf6965",
         "interface_sha256": "ba49809cbc3729eeb292ade5b2c439eee6352908133aa391b7f1179d9091c244",
         "sha256": "bbe0ca14bbcdd84d52937890724519133b6d034759c7b3050421a1aaa94d5d4e"
       }
@@ -153,23 +153,23 @@
   },
   "framework_registry": {
     "schema_id": "simai.framework.contract-registry",
-    "compatibility_id": "ui-4ee366c126dc",
+    "compatibility_id": "ui-788a14cf6965",
     "profile": "plain-assets-v1",
     "relative_path": "contract/contracts/generated/framework-contract-registry.json",
-    "file_sha256": "abb2fa0b44b0d610836b84bc2b9114e123c688e38ee536c09fb284cc377d136d",
+    "file_sha256": "dec9805ba0ec883f850728b837ee9de95bcb7a7512c98e1360a4a81d845fd885",
     "source": {
       "tag": null,
-      "commit": "3f5aafcd095a5d389da87d732563b1885171dfd8",
+      "commit": "89ec75cd8cf801d38d6ad6deccb4990eab332a22",
       "tree": "contracts/generated",
       "mount": "contract",
-      "sha256": "4647735658737f7c11c1d138fa9f1dfd5e41aaadb62591cfc47e953a2c17b2db",
+      "sha256": "76726dd1562e77d318d9fcfd5af394763fa04228b505e36239bfbf60d2ed104a",
       "files": 2,
-      "tree_oid": "7f4d2d3c243052948a3eddcdae4fcde12c3bdc7e"
+      "tree_oid": "d32e1e9cda9a1888b2f83702d6c7e29990b045ba"
     },
     "documentation_source": {
       "schema": "docara.documentation_source.v1",
       "relative_path": "contract/contracts/generated/documentation-source.json",
-      "file_sha256": "deb210debf6661d0b6982acc3cdf3b45b4bbd5cd66d36a157c3d674e7f1a5133"
+      "file_sha256": "80200b8adf8a75a6acdf949536b09de33cc67c46c6c4c669794f59baf991a692"
     }
   },
   "boot": {
@@ -478,6 +478,7 @@
         "activity",
         "icon-only",
         "tight",
+        "overflow",
         "text",
         "value",
         "value-label",
@@ -953,6 +954,7 @@
         "height",
         "spacing",
         "inline",
+        "overflow",
         "text",
         "href",
         "key",
@@ -3516,6 +3518,7 @@
         "icon",
         "label",
         "line",
+        "overflow",
         "size",
         "state",
         "target",
