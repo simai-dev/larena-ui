@@ -1,5 +1,6 @@
 # Changelog
 
+- `LarenaSmartBridge.refreshRecord(id, drawn)`: кто просит списки обновиться, может узнать, когда список перечитан.
 - `sf-runtime-bridge.js`: вопрос перед архивом нескольких записей задаёт окно страницы (`window.LarenaAsk`), «Отмена»
   отвечает `not-confirmed` и не считается ошибкой; «Сохранить для всех» читается и из списка `templates`.
 - Набор Framework GB41 (`ui-788a14cf6965`) вместо GB40, прочие наборы прежние: `simai.dataview-port` 1.19.0 и `simai.property-view-port` 1.25.0. Дата, которую поле не может прочитать, остаётся в поле с объяснением и не даёт отправить форму; раньше форма уходила без даты. Поставка `ui-788a14cf6965-chart-105ea59b8819-admin-5e9efe2d552a-editor-a339b751a27f-view-24e6695ce876-registry-dec9805b-exact-git-tree-v2`.
