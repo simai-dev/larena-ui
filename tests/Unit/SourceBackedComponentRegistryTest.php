@@ -9,7 +9,7 @@ use Larena\Ui\Frontend\SourceBackedComponentRegistry;
 
 $lock = FrontendRuntimeLock::bundled();
 assert($lock->tag() === null);
-assert($lock->pairId() === 'ui-788a14cf6965-chart-105ea59b8819-admin-5e9efe2d552a-editor-a339b751a27f-view-24e6695ce876');
+assert($lock->pairId() === 'ui-788a14cf6965-chart-105ea59b8819-admin-5e9efe2d552a-editor-c22195d890fb-view-24e6695ce876');
 assert(str_starts_with($lock->pairId(), 'ui-'));
 assert($lock->toArray()['ui']['commit'] === '788a14cf6965010225696c1672be695d0e3db13f');
 assert($lock->package('view')['commit'] === '24e6695ce876ef0688becccfdc7ab126db7e9a13');
@@ -26,7 +26,7 @@ assert($registry->get('sf-modal')['source'] === 'ui/distr/smart/modal');
 assert($registry->get('sf-input-textarea')['source'] === 'ui/distr/smart/input-textarea');
 assert($registry->get('sf-dropdown')['source'] === 'ui/distr/smart/dropdown');
 assert($registry->get('sf-checkbox')['source'] === 'ui/distr/smart/checkbox');
-// The storage page editor hosts sf-editor only when the lock lists it: the Editor set (editor-a339b751a27f, sf-editor 1.12.0) carries it.
+// The storage page editor hosts sf-editor only when the lock lists it: the Editor set (editor-c22195d890fb, sf-editor 1.17.1) carries it.
 assert($registry->get('sf-editor')['source'] === 'editor/smart/editor' && $registry->get('sf-editor')['package'] === 'editor');
 $registry->assertPropsAllowed('sf-editor', ['heading' => 'Page', 'caption' => 'Body', 'label' => 'Editor', 'preferences-key' => 'storage-document']);
 $registry->assertPropsAllowed('sf-button', ['text' => 'Create', 'disabled' => false]);
