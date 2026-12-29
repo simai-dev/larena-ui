@@ -642,7 +642,8 @@
     // the page keeps it for the save of that view that follows.
     var saveForAll = null;
     view.addEventListener?.('sf-view-table-template-save', function (event) {
-      var detail = event.detail && !Array.isArray(event.detail) ? event.detail : null;
+      // The table names what it saves as a list of one; an earlier one sent the view itself.
+      var detail = Array.isArray(event.detail?.templates) ? event.detail.templates[0] : event.detail;
       var flag = detail?.data?.template_save_for_all;
       saveForAll = detail ? {key: detail.key, shared: flag === true || flag === '1' || flag === 'on'} : null;
     }, true);
@@ -827,9 +828,11 @@
         var message = (single && records.dataset.larenaConfirmRecordDelete)
           || (intent === 'bulk.apply_under_filter' && records.dataset.larenaConfirmBulkDeleteAll)
           || records.dataset.larenaConfirmBulkDelete || 'Confirm this action?';
-        if (!window.confirm(message.replace(':count', String(count)))) {
-          return {answer: 'refused', reason: 'cancelled'};
-        }
+        message = message.replace(':count', String(count));
+        // The admin's question window; the browser's own only on a page without it. «Отмена» is the person's answer, not a
+        // failure of the records: the data view keeps quiet about `not-confirmed`.
+        var agreed = typeof window.LarenaAsk === 'function' ? await window.LarenaAsk(message, {danger: true}) : window.confirm(message);
+        if (!agreed) return {answer: 'refused', reason: 'not-confirmed'};
       }
       // One record asked to open (its title, a double click, «view» of its menu): watched until it is on screen.
       var openedId = intent === 'record.open' && Array.isArray(payload?.record_ids) && payload.record_ids.length === 1
