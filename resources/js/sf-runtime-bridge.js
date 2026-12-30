@@ -1,6 +1,68 @@
 (function () {
   'use strict';
 
+  // The rows a person marked belong to the conditions they saw: another search, filter, saved filter, saved view or kind
+  // of list takes the marks away before the new rows are asked for, and once more when they come (rows ticked while the old
+  // ones were still on screen). A page or a sort keeps them, unless the whole page is ticked: the view then ticks every row
+  // that comes, so rows nobody marked take the marks away. A data view that cannot drop its marks applies nothing to them.
+  // The same block stands in larena/admin (form-state.js) and in larena/ui (sf-runtime-bridge.js).
+  const larenaKeepsSelection = (view, raise) => {
+      const plain = (value) => (Array.isArray(value) ? value.map(plain) : value && typeof value === 'object'
+          ? Object.fromEntries(Object.keys(value).sort().map((key) => [key, plain(value[key])])) : value ?? null);
+      const conditions = () => {
+          const query = view.query || {};
+          const filters = query.filters && !Array.isArray(query.filters) ? query.filters : {};
+          return JSON.stringify([query.search || '', plain(filters), query.saved_filter ?? null, query.saved_view_id ?? null, view.layoutKind ?? null]);
+      };
+      let marked = null;
+      let whole = null;
+      let shown = null;
+      let latest = null;
+      let owed = false;
+      let stale = false;
+      for (const kind of ['table', 'cards', 'board', 'calendar']) view.addEventListener?.(`sf-view-${kind}-select`, (event) => {
+          const ids = new Set((Array.isArray(event.detail?.ids) ? event.detail.ids : []).map(String));
+          marked = ids.size > 0 ? conditions() : null;
+          whole = view.records?.length > 0 && view.records.every((record) => ids.has(String(record?.id))) ? ids : null;
+          if (ids.size === 0) stale = false;
+          // «All under the filter» holds while every row on screen is ticked: one taken off, and the action is for the ticked.
+          if (view.pagination?.actionForAll && (view.records ?? []).some((record) => !ids.has(String(record?.id)))) view.pagination.setActionForAll?.(false);
+      }, true);
+      const drop = () => {
+          if (typeof view.clearSelection === 'function') view.clearSelection();
+          else stale = true;
+          // The view clears its table and its cards; a board and a calendar hold marks of their own.
+          view.board?.clearSelection?.();
+          view.querySelector?.(':scope > sf-view-calendar')?.clearSelection?.();
+          if ((view.layoutKind === 'board' || view.layoutKind === 'calendar') && view.selection?.length > 0) stale = true;
+          if (view.pagination?.actionForAll) view.pagination.setActionForAll?.(false);
+          marked = whole = null;
+      };
+      return async (intent, payload, ...rest) => {
+          if (stale && (intent === 'bulk.apply_selected' || (intent === 'bulk.apply_under_filter' && view.pagination?.actionForAll))) {
+              const words = document.querySelector?.('[data-larena-selection-stale]')?.dataset?.larenaSelectionStale;
+              return {answer: 'refused', reason: 'selection-stale', message: words || 'The list has changed. Mark the records again.'};
+          }
+          if (intent === 'view.open') drop();
+          if (intent !== 'query.change') return raise(intent, payload, ...rest);
+          const now = conditions();
+          const before = marked ?? shown;
+          if (before !== null && before !== now) {
+              drop();
+              owed = true;
+          }
+          shown = now;
+          const asked = latest = {};
+          const answer = await raise(intent, payload, ...rest);
+          const unmarked = whole !== null && (answer?.data?.records ?? []).some((record) => !whole.has(String(record?.id)));
+          if ((owed || unmarked) && asked === latest) {
+              owed = false;
+              drop();
+          }
+          return answer;
+      };
+  };
+
   function connectTablePreferences(target, form, lifecycle) {
     if (!form?.dataset?.larenaTablePreferences) return;
     var state = JSON.parse(form.dataset.larenaTablePreferences);
@@ -807,7 +869,7 @@
     let edition;
     try { edition = JSON.parse(document.querySelector?.('meta[name="larena-port-editions"]')?.content || '{}')['simai.dataview-port']; } catch { edition = undefined; }
     view.setHostPort({version: edition, capabilities: Array.isArray(permissions) ? permissions : [],
-    raise: async function (intent, payload, options) {
+    raise: larenaKeepsSelection(view, async function (intent, payload, options) {
       if (intent === 'query.change') latestQuerySequence = payload?.sequence;
       // A linked value of a cell (record.open {field, value, href}) opens its record in the admin's panel, with no
       // page load; an address the panel does not take opens as a page.
@@ -942,7 +1004,7 @@
         if (openedId && askedLast() && openWatch?.id === openedId) followRecordAddress(openedId, 'the port did not answer: ' + (error?.message || 'port_unavailable'));
         return {answer: 'unavailable', reason: error?.message || 'port_unavailable'};
       }
-    }});
+    })});
     view.dataset.larenaPortConnected = 'true';
     if (storageWorkbench) {
       var surface = records.querySelector?.('[data-larena-composite-surface]');

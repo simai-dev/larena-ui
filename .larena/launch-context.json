@@ -96,6 +96,7 @@
     "docs/project-management/evidence/floating-ui-pair-v1/tests.md",
     "docs/project-management/evidence/editor-components-pair-v1/stage-d-data-view-registration-20260925.md",
     "tests/JavaScript/composite-port.test.mjs",
+    "tests/JavaScript/list-selection.test.mjs",
     "docs/project-management/evidence/floating-ui-pair-v1/icon-duplicate-definition-pair-20260927.md",
     "docs/project-management/evidence/floating-ui-pair-v1/base-define-guard-pair-20260927.md",
     "docs/project-management/evidence/floating-ui-pair-v1/search-caret-pair-20260927.md",
