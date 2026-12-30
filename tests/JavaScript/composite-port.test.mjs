@@ -66,7 +66,7 @@ async function harness(data, {bulkAll = false, storageWorkbench = false, openVie
             typeof data === 'function' ? data(calls.length) : data}; }};
     vm.runInNewContext(source, context);
     await tick();
-    return {view, table, pagination, records, calls, surface, legacy, badge, badgeText, heading, assigned, confirmed, timers, warnings, location};
+    return {view, table, pagination, records, calls, surface, legacy, badge, badgeText, heading, assigned, confirmed, timers, warnings, location, window};
 }
 
 test('composite consumes only owner-projected cells and scoped port answers', async () => {
@@ -187,6 +187,29 @@ test('a view saved with «Save for all» ticked in the table form goes to the ho
     h.view.listeners['sf-view-table-template-save']({detail: {key: 'filter_template_2', label: 'Mine', data: {}}});
     await save('filter_template_2');
     assert.deepEqual(h.calls.map(call => JSON.parse(call.options.body).payload.target), ['shared', undefined, undefined]);
+    // The table of the data view sends what it saves as a list of one.
+    h.view.listeners['sf-view-table-template-save']({detail: {templates: [{key: 'filter_template_3', data: {template_save_for_all: true}}]}});
+    await save('filter_template_3');
+    h.view.listeners['sf-view-table-template-save']({detail: {templates: [{key: 'filter_template_4', data: {template_save_for_all: false}}]}});
+    await save('filter_template_4');
+    assert.deepEqual(h.calls.slice(3).map(call => JSON.parse(call.options.body).payload.target), ['shared', undefined]);
+});
+
+test('several records are asked about in the page\'s own window, and «Cancel» sends nothing', async () => {
+    const h = await harness({answer: 'applied'});
+    h.records.dataset.larenaConfirmBulkDelete = 'Selected: :count?';
+    const asked = [];
+    let agree = false;
+    h.window.LarenaAsk = async (text, options) => { asked.push([text, options.danger]); return agree; };
+    const archive = () => h.view.port.raise('bulk.apply_selected', {action_id: 'bulk_delete', record_ids: ['a', 'b'], revisions: {a: 1, b: 1}}, {});
+    const refused = await archive();
+    assert.deepEqual([refused.answer, refused.reason], ['refused', 'not-confirmed']);
+    assert.equal(h.calls.length, 0);
+    agree = true;
+    await archive();
+    assert.equal(h.calls.length, 1);
+    assert.deepEqual(asked, [['Selected: 2?', true], ['Selected: 2?', true]]);
+    assert.deepEqual(h.confirmed, [], 'the browser\'s window is not opened');
 });
 
 test('a «Create» item with an address the host built opens that address', async () => {
