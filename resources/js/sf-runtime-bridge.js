@@ -63,6 +63,105 @@
       };
   };
 
+  // What is said instead of sending: the view shows the host's own sentence before its «Действие отменено.».
+  const larenaMarksChanged = () => ({answer: 'refused', reason: 'not-confirmed',
+      message: globalThis.document?.querySelector?.('[data-larena-selection-changed]')?.dataset?.larenaSelectionChanged
+          || 'The marks have changed. Check them and repeat the action.'});
+  // A record the person unticked never reaches a bulk action. sf-view before the fixed version repeats a write the host
+  // asked to confirm (confirm_required) with the records of the first press and does not look at the marks again; and a
+  // record unticked while the answer to a switch of the kind is on its way is marked again by the view itself.
+  // The port goes through this block: outermost, over larenaKeepsSelection. Temporary: it is taken away with the first
+  // sf-view that checks the marks itself, and does nothing but agree with it until then.
+  const larenaUnticked = (view, raise) => {
+      const WRITES = new Set(['bulk.apply_selected', 'bulk.apply_under_filter', 'record.mutate']);
+      const KINDS = ['table', 'cards', 'board', 'calendar'];
+      const kindNow = () => (KINDS.includes(view.layoutKind) ? view.layoutKind : 'table');
+      const forAll = () => view.pagination?.actionForAll === true;
+      // The table and the cards keep the marks of other pages too; a board and a calendar hold their own.
+      const markedNow = () => {
+          const kind = kindNow();
+          return new Set([...(view.selection ?? []), ...(kind === 'table' || kind === 'cards' ? view.markedIds ?? [] : [])].map(String));
+      };
+      // One state for a view, however many times its port is set.
+      const states = (globalThis.larenaUntickedStates ??= new WeakMap());
+      let state = states.get(view);
+      if (!state) {
+          state = {asked: new Map(), said: {}, off: {}, offAll: {}, press: false, down: false, path: [], allAtPress: false};
+          for (const kind of KINDS) Object.assign(state, {said: {...state.said, [kind]: new Set()}, off: {...state.off, [kind]: new Set()}, offAll: {...state.offAll, [kind]: new Set()}});
+          states.set(view, state);
+          const own = state;
+          // A mark changes within the very press that changes it; the view puts its marks back in a task of its own.
+          const page = view.ownerDocument;
+          const press = (event) => {
+              if (event.type === 'pointerdown') own.down = true;
+              if (event.type === 'pointerup' || event.type === 'pointercancel') { own.down = false; return; }
+              if (own.press) return;
+              own.press = true;
+              own.path = event.composedPath?.() ?? [];
+              own.allAtPress = forAll();
+              setTimeout(() => { own.press = false; }, 0);
+          };
+          for (const type of ['pointerdown', 'pointerup', 'pointercancel', 'click', 'keydown', 'keyup', 'change']) page?.addEventListener?.(type, press, true);
+          for (const kind of KINDS) view.addEventListener?.(`sf-view-${kind}-select`, (event) => {
+              // A list inside a record card of this list says its own marks.
+              const list = event.target?.closest?.('sf-view, sf-data-view');
+              if (list && list !== view) return;
+              const now = new Set((Array.isArray(event.detail?.ids) ? event.detail.ids : []).map(String));
+              // Taken off: pressed inside the list itself. A switch of the kind or a new page empties the list of its marks too,
+              // and puts them back; those presses are outside it.
+              if (own.press && own.path.includes(event.target)) {
+                  for (const id of own.said[kind]) if (!now.has(id)) { own.off[kind].add(id); if (own.allAtPress) own.offAll[kind].add(id); }
+              }
+              // Marked anew: by any press, or while a card is held down on a phone.
+              if (own.press || own.down) {
+                  for (const id of now) if (!own.said[kind].has(id)) { own.off[kind].delete(id); own.offAll[kind].delete(id); }
+              }
+              own.said[kind] = now;
+          }, true);
+          // «All under the filter» chosen anew is a new choice. The view's own putting back of it says nothing.
+          view.addEventListener?.('sf-pagination-action-for-all-change', (event) => { if (event.detail?.['action-for-all'] === true) own.offAll[kindNow()].clear(); }, true);
+      }
+      const plain = (value) => (Array.isArray(value) ? value.map(plain) : value && typeof value === 'object'
+          ? Object.fromEntries(Object.keys(value).sort().map((key) => [key, plain(value[key])])) : value ?? null);
+      const keyOf = (intent, payload) => JSON.stringify([intent, payload?.action_id ?? null, (payload?.record_ids ?? []).map(String), plain(payload?.filters), payload?.search ?? null]);
+      return async (intent, payload, options, ...rest) => {
+          if (!WRITES.has(intent)) return raise(intent, payload, options, ...rest);
+          const all = intent === 'bulk.apply_under_filter';
+          const ids = (payload?.record_ids ?? []).map(String);
+          const key = keyOf(intent, payload);
+          // Of «all» only when it is chosen: a toolbar's action for everything found does not rest on it.
+          const putBack = (chosen) => (all ? chosen && state.offAll[kindNow()].size > 0 : intent === 'bulk.apply_selected' && ids.some((id) => state.off[kindNow()].has(id)));
+          if (!payload?.confirm) {
+              if (putBack(forAll())) {
+                  const words = globalThis.document?.querySelector?.('[data-larena-selection-stale]')?.dataset?.larenaSelectionStale;
+                  return {answer: 'refused', reason: 'selection-stale', message: words || 'The list has changed. Mark the records again.'};
+              }
+              state.asked.delete(key);
+              state.asked.set(key, {kind: kindNow(), marked: markedNow(), all: forAll()});
+              if (state.asked.size > 8) state.asked.delete(state.asked.keys().next().value);
+          }
+          const first = state.asked.get(key);
+          // Every record that was marked at the first press and is in the action is marked yet; for «all» every mark is, and
+          // «all» itself. One marked since is not in the action and does not stop it; nor does a row's own menu look at marks.
+          const stillMarked = () => {
+              if (!first) return !putBack(forAll());
+              if (first.kind !== kindNow() || putBack(first.all)) return false;
+              const now = markedNow();
+              // An action for everything found that was not started by «all» (a toolbar's «publish all») rests on no marks.
+              const held = all ? (first.all ? [...first.marked] : []) : ids.filter((id) => first.marked.has(id));
+              return held.every((id) => now.has(id)) && (!all || !first.all || forAll());
+          };
+          if (payload?.confirm && !stillMarked()) {
+              state.asked.delete(key);
+              return larenaMarksChanged();
+          }
+          const answer = await raise(intent, payload, {...options, stillMarked}, ...rest);
+          // Kept after a refusal: a question that asks for a reason (reason_required, reason_invalid) sends the confirmed request again.
+          if (answer?.answer !== 'refused') state.asked.delete(key);
+          return answer;
+      };
+  };
+
   function connectTablePreferences(target, form, lifecycle) {
     if (!form?.dataset?.larenaTablePreferences) return;
     var state = JSON.parse(form.dataset.larenaTablePreferences);
@@ -869,7 +968,7 @@
     let edition;
     try { edition = JSON.parse(document.querySelector?.('meta[name="larena-port-editions"]')?.content || '{}')['simai.dataview-port']; } catch { edition = undefined; }
     view.setHostPort({version: edition, capabilities: Array.isArray(permissions) ? permissions : [],
-    raise: larenaKeepsSelection(view, async function (intent, payload, options) {
+    raise: larenaUnticked(view, larenaKeepsSelection(view, async function (intent, payload, options) {
       if (intent === 'query.change') latestQuerySequence = payload?.sequence;
       // A linked value of a cell (record.open {field, value, href}) opens its record in the admin's panel, with no
       // page load; an address the panel does not take opens as a page.
@@ -895,6 +994,8 @@
         // failure of the records: the data view keeps quiet about `not-confirmed`.
         var agreed = typeof window.LarenaAsk === 'function' ? await window.LarenaAsk(message, {danger: true}) : window.confirm(message);
         if (!agreed) return {answer: 'refused', reason: 'not-confirmed'};
+        // A record unticked while the question stood is not written to.
+        if (options?.stillMarked?.() === false) return larenaMarksChanged();
       }
       // One record asked to open (its title, a double click, «view» of its menu): watched until it is on screen.
       var openedId = intent === 'record.open' && Array.isArray(payload?.record_ids) && payload.record_ids.length === 1
@@ -1004,7 +1105,7 @@
         if (openedId && askedLast() && openWatch?.id === openedId) followRecordAddress(openedId, 'the port did not answer: ' + (error?.message || 'port_unavailable'));
         return {answer: 'unavailable', reason: error?.message || 'port_unavailable'};
       }
-    })});
+    }))});
     view.dataset.larenaPortConnected = 'true';
     if (storageWorkbench) {
       var surface = records.querySelector?.('[data-larena-composite-surface]');

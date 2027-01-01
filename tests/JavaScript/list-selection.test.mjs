@@ -9,7 +9,7 @@ const source = readFileSync(resolve(import.meta.dirname, '../../resources/js/sf-
 const from = source.indexOf('const larenaKeepsSelection = ');
 const to = source.indexOf('\n  };\n', from) + 6;
 assert.ok(from >= 0 && to > from);
-assert.ok(source.includes('raise: larenaKeepsSelection(view, async function (intent'), 'the list\'s port goes through it');
+assert.ok(source.includes('larenaKeepsSelection(view, async function (intent'), 'the list\'s port goes through it');
 const document = {querySelector: () => ({dataset: {larenaSelectionStale: 'Отметьте записи заново.'}})};
 const keeps = new Function('document', `${source.slice(from, to)} return larenaKeepsSelection;`)(document);
 

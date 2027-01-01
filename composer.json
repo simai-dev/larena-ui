@@ -126,7 +126,7 @@
     "test:composition-list": "node --test tests/JavaScript/registered-list-composition.test.mjs",
     "test:composition-routing-host": "node --test tests/JavaScript/composition-routing-host.test.mjs",
     "test:port-bridge": "node --test tests/JavaScript/port-bridge.test.mjs",
-    "test:composite-port": "node --test tests/JavaScript/composite-port.test.mjs tests/JavaScript/list-selection.test.mjs",
+    "test:composite-port": "node --test tests/JavaScript/composite-port.test.mjs tests/JavaScript/list-selection.test.mjs tests/JavaScript/unticked-guard.test.mjs",
     "test:composition-schema": "@php -d zend.assertions=1 -d assert.exception=1 tests/Unit/FrameworkDocumentSchemaValidatorTest.php",
     "test:repin-kits": "python3 -I tests/Python/repin_kits_test.py"
   },
