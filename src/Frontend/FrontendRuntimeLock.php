@@ -234,6 +234,16 @@ final readonly class FrontendRuntimeLock
         ];
     }
 
+    /**
+     * The rule of the class the view's table carries (`table-fixed`). The Framework brings it with the loader, after the
+     * rows are drawn, and until then the columns follow their content instead of their widths. Linked by the page until
+     * the View set has the rule in its own sheet.
+     */
+    public function tableLayoutStyle(): string
+    {
+        return $this->uiBase() . 'utility/table-layout/default/css/default.min.css';
+    }
+
     /** @return list<string> */
     public function requiredRuntimeFiles(): array
     {
@@ -244,6 +254,7 @@ final readonly class FrontendRuntimeLock
             (string) $boot['javascript'],
             (string) $boot['smart_base'],
             (string) $registry['relative_path'],
+            $this->tableLayoutStyle(),
         ];
 
         foreach ($this->data['components'] as $component) {

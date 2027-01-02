@@ -1,5 +1,6 @@
 # Changelog
 
+- `FrontendRuntimeAssetResolver::tableLayoutStyle()`: страница сама подключает правило фиксированной раскладки таблицы, до загрузчика. Временно, пока правила нет в стилях View.
 - `sf-runtime-bridge.js`: действие с вопросом выполняется только для тех отметок, о которых спросили; изменились отметки,
   и на сервер ничего не уходит. Test: `list-selection.test.mjs`.
 - `LarenaSmartBridge.refreshRecord(id, drawn)`: кто просит списки обновиться, может узнать, когда список перечитан.
