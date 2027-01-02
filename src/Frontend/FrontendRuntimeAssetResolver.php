@@ -11,6 +11,9 @@ use RuntimeException;
 
 final readonly class FrontendRuntimeAssetResolver
 {
+    /** The sheet of the view table's fixed layout (FrontendRuntimeLock::tableLayoutStyle()). */
+    public const TABLE_LAYOUT_STYLE = 'simai.framework.table_layout.css';
+
     private function __construct(private FrontendRuntimeLock $lock) {}
 
     public static function bundled(): self
@@ -28,6 +31,12 @@ final readonly class FrontendRuntimeAssetResolver
             'delivery:core-boot',
             'delivery:pinned-immutable-pair',
         ]);
+    }
+
+    /** @return array{asset_key:string,kind:string,relative_path:string,critical:bool} */
+    public function tableLayoutStyle(): array
+    {
+        return $this->resolveRequirement(new UiAssetRequirement(self::TABLE_LAYOUT_STYLE, UiAssetKind::Css, true));
     }
 
     /**
@@ -65,6 +74,7 @@ final readonly class FrontendRuntimeAssetResolver
             'simai.framework.core.js' => (string) $this->lock->toArray()['boot']['javascript'],
             'simai.framework.smart_base.js' => (string) $this->lock->toArray()['boot']['smart_base'],
             'simai.framework.bridge.js' => 'resources/js/sf-runtime-bridge.js',
+            self::TABLE_LAYOUT_STYLE => $this->lock->tableLayoutStyle(),
         ];
         $relativePath = $paths[$requirement->assetKey] ?? $this->componentAssetPath($requirement->assetKey);
         if (!is_string($relativePath) || $relativePath === '') {
